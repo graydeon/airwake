@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+# Offline check of run, plan and health on tiny made-up days. Prints "ok" or stops at the first failure.
+set -euo pipefail
+cd "$(dirname "$0")"
+t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
+trap 'echo "FAILED at line $LINENO" >&2' ERR
+id=$(./engine id)
+
+# Two aircraft in a tar, cut in two parts like the archive does.
+mkdir -p "$t/src/traces/01"; touch "$t/src/traces/01/trace_full_"{a00001,a00002}.json
+tar -C "$t/src" -cf "$t/day.tar" .
+head -c 5000 "$t/day.tar" > "$t/aa"; tail -c +5001 "$t/day.tar" > "$t/ab"
+size=$(stat -c %s "$t/day.tar")
+u="file://$t"
+
+run() { ./run "$t/$1" <<< "$2" > /dev/null 2>&1; }
+run good "2026-01-02 prod-0 $size $u/aa $u/ab"
+run again "2026-01-02 prod-0 $size $u/aa $u/ab"
+grep -qx "2026-01-02 ok prod-0 $size $id aircraft=2 .*" "$t/good/2026-01-02.line"
+cmp "$t/good/2026-01-02.tar.gz" "$t/again/2026-01-02.tar.gz"
+
+# Each of these must fail, say so, and leave no result.
+fails() { if run "$1" "$2"; then false; fi; grep -q " failed .* $3" "$t/$1/"*.line; test ! -e "$t/$1/2026-01-03.tar.gz"; }
+fails nofirst "2026-01-03 prod-0 $size $u/missing $u/ab" download-failed
+fails nolast  "2026-01-03 prod-0 $size $u/aa $u/missing" download-failed
+fails short   "2026-01-03 prod-0 $size $u/aa" wrong-size
+fails garbage "2026-01-03 prod-0 $(stat -c %s run) file://$PWD/run" engine-failed
+
+# A made-up year so far: Jan 5 is small, Jan 6 has no release, Jan 7 is small only in points.
+for d in 01 02 03 04 07 08; do echo "2026-01-$d prod-0 100 x"; done > "$t/pick"
+echo "2026-01-05 prod-0 60 x" >> "$t/pick"; echo "2026-01-06 none 0 no-release" >> "$t/pick"; sort -o "$t/pick" "$t/pick"
+: > "$t/none"; mkdir "$t/new"
+./plan 2026-01-02 2026-01-07 "$t/pick" "$t/none" > "$t/planned"
+test "$(cut -c9-10 "$t/planned" | tr '\n' ' ')" = "02 03 04 05 07 "
+echo "2026-01-02 ok prod-0 100 $id aircraft=50 points=900" > "$t/new/2.line"
+echo "2026-01-03 failed prod-0 100 $id download-failed" > "$t/new/3.line"
+echo "2026-01-05 ok prod-0 60 $id aircraft=50 points=900" > "$t/new/5.line"
+echo "2026-01-07 ok prod-0 100 $id aircraft=50 points=90" > "$t/new/7.line"   # Jan 4's job left nothing
+./health "$t/pick" "$t/none" "$t/planned" "$t/new" > "$t/health"
+test "$(cut -d' ' -f2 "$t/health" | tr '\n' ' ')" = "notrun ok failed failed thin noarchive thin notrun "
+
+# A rerun picks up only the two failures; with nothing new the file does not change.
+./plan 2026-01-02 2026-01-07 "$t/pick" "$t/health" > "$t/planned2"
+test "$(cut -c9-10 "$t/planned2" | tr '\n' ' ')" = "03 04 "
+mkdir "$t/empty"
+./health "$t/pick" "$t/health" "$t/none" "$t/empty" | cmp - "$t/health"
+# New files or another engine make a day due again.
+sed 's/^2026-01-02 prod-0 100/2026-01-02 prod-0 101/' "$t/pick" > "$t/pick2"
+./plan 2026-01-02 2026-01-02 "$t/pick2" "$t/health" | grep -q .
+sed "s/ $id / other /" "$t/health" > "$t/other"
+./plan 2026-01-02 2026-01-02 "$t/pick" "$t/other" | grep -q .
+# Days that are not in the year are refused.
+if ./plan 2026-01-02 2026-02-30 "$t/pick" "$t/none" 2> /dev/null; then false; fi
+echo ok

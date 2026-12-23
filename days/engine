@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# The one place that knows the engine command.
+#   days/engine id           a short version; a day is redone when it changes
+#   days/engine run < tar    one line: DAY aircraft=N points=N detail=N bad=N
+# "run" starts in the day's result directory; any file it writes there is published.
+set -euo pipefail
+
+# STUB: counts aircraft files only, no points. Ids starting with "stub" never reach the real record.
+# To swap in the real engine, change these two lines, for example to
+#   id()  { git rev-parse HEAD:internal HEAD:cmd | sha256sum | cut -c1-12; }
+#   run() { airwake health; }     (and build airwake before the "Run the day" step)
+id()  { echo stub-1; }
+run() { tar -t | awk -v day="$DAY" '/\/trace_full_/ {n++} END {print day, "aircraft=" n+0, "points=0 detail=0 bad=0"}'; }
+
+"$1"
