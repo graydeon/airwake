@@ -27,7 +27,9 @@ got=$(awk '$1 == "got" {n += $2} END {printf "%.0f", n}' "$tmp/curl")
 line=$(cat "$tmp/line")
 
 why=
-if   [ "${rc[0]}" != 0 ]; then why="download-failed curl=${rc[0]} got=$got"
+# curl 23 with a failed engine: the engine stopped reading, so the archive is at fault, not the download.
+if   [ "${rc[0]}" = 23 ] && [ "${rc[1]}" != 0 ]; then why="engine-failed exit=${rc[1]} got=$got"
+elif [ "${rc[0]}" != 0 ]; then why="download-failed curl=${rc[0]} got=$got"
 elif [ "$got" != "$bytes" ]; then why="wrong-size got=$got"
 elif [ "${rc[1]}" != 0 ]; then why="engine-failed exit=${rc[1]}"
 elif ! [[ $line =~ ^$DAY\ aircraft=[1-9][0-9]*\ points=[0-9]+(\ .*)?$ ]]; then why="engine-line-wrong"

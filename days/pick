@@ -18,7 +18,10 @@ for y in "$year" $((year + 1)); do
   fi
 done
 
-cat "$tmp/$year" "$tmp/$((year + 1))" | jq -nr --arg year "$year" '
+# Releases known to be unreadable: "DAY SERIES" of each line of damaged.txt.
+damaged=$(grep -v '^#' "$(dirname "$0")/damaged.txt" | awk 'NF {print $1 " " $2}')
+
+cat "$tmp/$year" "$tmp/$((year + 1))" | jq -nr --arg year "$year" --arg damaged "$damaged" '
   # A release is one .tar, or parts .tar.aa .ab ... of exactly 2 GB with a shorter last one.
   # A few releases hold both forms, which are two different tars, so never add them up.
   2000000000 as $part
@@ -36,6 +39,8 @@ cat "$tmp/$year" "$tmp/$((year + 1))" | jq -nr --arg year "$year" '
     | (.assets | sort_by(.name) | group_by(.name | endswith(".tar")) | if length == 0 then [[]] else . end)[]
     | {day: "\($t.y)-\($t.m)-\($t.d)", series: $t.series, bytes: (map(.size) | add // 0),
        urls: map(.url), problem: problem}
+    | "\(.day) \(.series)" as $id
+    | if (.problem | not) and ($damaged | split("\n") | index($id)) then .problem = "damaged, see days/damaged.txt" end
   ] | group_by(.day) | map({key: .[0].day, value: .}) | from_entries as $days
   | range("\($year)-01-01T00:00:00Z" | fromdate;
           [("\($year | tonumber + 1)-01-01T00:00:00Z" | fromdate), (now / 86400 | floor * 86400)] | min;

@@ -1,0 +1,4 @@
+# Archive releases that cannot be read, one per line: DAY SERIES reason
+# days/pick passes these over and takes the day's other series, if it has one.
+2026-04-30 prod-0 invalid tar header where part .aa joins .ab, twice, 2026-12-23
+2026-05-04 prod-0 invalid tar header where part .aa joins .ab, twice, 2026-12-23

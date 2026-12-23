@@ -41,7 +41,7 @@ Release `days-2026` holds one `DAY.tar.gz` per day, and `health.txt`. Runs start
 
 ## Which files are read
 
-`days/pick YEAR` prints them: date, series, bytes, URLs in order. It takes prod, or staging when prod is more than 5% smaller. It passes over releases with a missing or short part, and says so.
+`days/pick YEAR` prints them: date, series, bytes, URLs in order. It takes prod, or staging when prod is more than 5% smaller. It passes over releases with a missing or short part, and those listed in `days/damaged.txt` because they could not be read, and says so.
 
 ## Changing this
 
