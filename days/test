@@ -1,30 +1,32 @@
 #!/usr/bin/env bash
-# Offline check of run, plan and health on tiny made-up days. Prints "ok" or stops at the first failure.
+# Offline check of engine, run, plan and health on tiny days. Prints "ok" or stops at the first failure.
 set -euo pipefail
 cd "$(dirname "$0")"
 t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
 trap 'echo "FAILED at line $LINENO" >&2' ERR
 id=$(./engine id)
+./engine build
 
-# Two aircraft in a tar, cut in two parts like the archive does.
-mkdir -p "$t/src/traces/01"; touch "$t/src/traces/01/trace_full_"{a00001,a00002}.json
-tar -C "$t/src" -cf "$t/day.tar" .
+# Seven aircraft of 2026-12-21 in a tar, cut in two parts like the archive does.
+cp ../internal/gps/testdata/day.tar "$t/day.tar"
 head -c 5000 "$t/day.tar" > "$t/aa"; tail -c +5001 "$t/day.tar" > "$t/ab"
 size=$(stat -c %s "$t/day.tar")
 u="file://$t"
 
 run() { ./run "$t/$1" <<< "$2" > /dev/null 2>&1; }
-run good "2026-01-02 prod-0 $size $u/aa $u/ab"
-run again "2026-01-02 prod-0 $size $u/aa $u/ab"
-grep -qx "2026-01-02 ok prod-0 $size $id aircraft=2 .*" "$t/good/2026-01-02.line"
-cmp "$t/good/2026-01-02.tar.gz" "$t/again/2026-01-02.tar.gz"
+run good "2026-12-21 prod-0 $size $u/aa $u/ab"
+run again "2026-12-21 prod-0 $size $u/aa $u/ab"
+grep -qx "2026-12-21 ok prod-0 $size $id aircraft=7 .*" "$t/good/2026-12-21.line"
+cmp "$t/good/2026-12-21.tar.gz" "$t/again/2026-12-21.tar.gz"
+test "$(tar -tzf "$t/good/2026-12-21.tar.gz" | tr '\n' ' ')" = \
+  "2026-12-21/ 2026-12-21/cells.txt 2026-12-21/evidence.txt 2026-12-21/findings.txt 2026-12-21/health.txt "
 
 # Each of these must fail, say so, and leave no result.
-fails() { if run "$1" "$2"; then false; fi; grep -q " failed .* $3" "$t/$1/"*.line; test ! -e "$t/$1/2026-01-03.tar.gz"; }
-fails nofirst "2026-01-03 prod-0 $size $u/missing $u/ab" download-failed
-fails nolast  "2026-01-03 prod-0 $size $u/aa $u/missing" download-failed
-fails short   "2026-01-03 prod-0 $size $u/aa" wrong-size
-fails garbage "2026-01-03 prod-0 $(stat -c %s run) file://$PWD/run" engine-failed
+fails() { if run "$1" "$2"; then false; fi; grep -q " failed .* $3" "$t/$1/"*.line; test ! -e "$t/$1/2026-12-21.tar.gz"; }
+fails nofirst "2026-12-21 prod-0 $size $u/missing $u/ab" download-failed
+fails nolast  "2026-12-21 prod-0 $size $u/aa $u/missing" download-failed
+fails short   "2026-12-21 prod-0 $size $u/aa" wrong-size
+fails garbage "2026-12-21 prod-0 $(stat -c %s run) file://$PWD/run" engine-failed
 
 # A made-up year so far: Jan 5 is small, Jan 6 has no release, Jan 7 is small only in points.
 for d in 01 02 03 04 07 08; do echo "2026-01-$d prod-0 100 x"; done > "$t/pick"

@@ -37,7 +37,6 @@ jobs:
         run: |
           [[ $FROM =~ ^20[0-9]{2}-[0-9]{2}-[0-9]{2}$ && ${FROM:0:4} == "${TO:0:4}" ]] || { echo "give two YYYY-MM-DD days of one year"; exit 1; }
           release=days-${FROM:0:4}
-          case "$(days/engine id)" in stub*) release=days-test ;; esac
           [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] || release=days-test
           mkdir plan
           days/pick "${FROM:0:4}" > plan/pick.txt
@@ -71,6 +70,10 @@ jobs:
         include: ${{ fromJSON(needs.plan.outputs.days) }}
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with: {go-version-file: go.mod, cache: false}
+      - name: Build the engine
+        run: days/engine build
       - name: Run the day
         env:
           LINE: ${{ matrix.line }}

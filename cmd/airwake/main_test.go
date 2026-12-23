@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"os"
+	"path/filepath"
 	"testing"
 )
 
@@ -21,5 +22,32 @@ func TestHealth(t *testing.T) {
 	out.Reset()
 	if err := health(bytes.NewReader(day[:len(day)/2]), &out, &log); err == nil || out.Len() != 0 {
 		t.Errorf("cut-off day: err %v, printed %q", err, out.String())
+	}
+}
+
+func TestDay(t *testing.T) {
+	tar, err := os.ReadFile("../../internal/gps/testdata/day.tar")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var out, log bytes.Buffer
+	dir := filepath.Join(t.TempDir(), "new")
+	if err := day(bytes.NewReader(tar[:len(tar)/2]), &out, &log, dir); err == nil || out.Len() != 0 {
+		t.Errorf("cut-off day: err %v, printed %q", err, out.String())
+	}
+	if _, err := os.Stat(dir); err == nil {
+		t.Error("cut-off day left files")
+	}
+	if err := day(bytes.NewReader(tar), &out, &log, dir); err != nil {
+		t.Fatal(err)
+	}
+	health, err := os.ReadFile(filepath.Join(dir, "health.txt"))
+	if want := "2026-12-21 aircraft=7 points=2217 detail=556 bad=0\n"; err != nil || out.String() != want || string(health) != want {
+		t.Errorf("printed %q, health.txt %q, %v", out.String(), health, err)
+	}
+	for _, name := range []string{"findings.txt", "evidence.txt", "cells.txt"} {
+		if st, err := os.Stat(filepath.Join(dir, name)); err != nil || st.Size() == 0 {
+			t.Errorf("%s: %v", name, err)
+		}
 	}
 }

@@ -2,7 +2,7 @@
 
 Runs the engine over the adsb.lol archive on GitHub runners, one job per day. A job streams its day, keeps the results and stores none of the archive.
 
-The engine is a stub for now: it counts aircraft and nothing else. `days/engine` is the only file that knows the engine command.
+The engine is `airwake day`, described in the [main README](../README.md). `days/engine` is the only file here that knows that command.
 
 ## Run a range
 
@@ -16,15 +16,16 @@ Running a range again only runs days that failed, whose archive files changed, o
 
 ## Rerun one day yourself
 
-Fork the repository, enable Actions in the fork, and run the workflow with the same day as `from` and `to`. The result goes to a release in your fork. Without GitHub runners, on Linux with `gh` signed in, `jq` and `curl`:
+Fork the repository, enable Actions in the fork, and run the workflow with the same day as `from` and `to`. The result goes to a release in your fork. Without GitHub runners, on Linux with `gh` signed in, `jq`, `curl` and Go 1.27:
 
+    days/engine build
     days/pick 2026 | grep ^2026-12-21 | days/run out
 
 The same day and engine give the same `out/2026-12-21.tar.gz`, byte for byte, with the same versions of tar and gzip.
 
 ## Results
 
-Release `days-2026` holds one `DAY.tar.gz` per day, and `health.txt`. While the engine is a stub, everything goes to `days-test` instead.
+Release `days-2026` holds one `DAY.tar.gz` per day, and `health.txt`. Runs started by a push go to `days-test` instead.
 
 `health.txt` has a line for every day of the year so far:
 

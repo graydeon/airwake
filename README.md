@@ -2,7 +2,7 @@
 
 airwake reads the open history of aircraft flights and publishes a record of what it finds: GPS interference first, other patterns later. Each finding is one line that anyone can check against the public archive with the same tool. It is built to be driven by agents through its command line.
 
-The first piece is built: a reader that streams one archive day. The detectors are not.
+Built so far: a reader that streams one archive day, and the first detector, GPS interference. The detector has not been scored against known interference yet, so read its findings as candidates.
 
 ## Read a day
 
@@ -15,6 +15,78 @@ Needs Go 1.27. The program is one static binary and does not need AVX.
 
 `detail` counts the points that carry a detail object (accuracy fields, flight number, squawk). `bad` counts trace files that could not be read; standard error names them. If the tar is cut off or damaged, `airwake` prints no line and exits with status 1.
 
+## Find GPS interference in a day
+
+    cat v2026.12.21-planes-readsb-prod-0.tar.a? | airwake day out
+
+This reads the day once, prints the same health line and writes four text files into `out`. A day that cannot be read to its end writes nothing. The same day gives the same bytes.
+
+Places are 2 degree squares named by their south-west corner: `N54E022` is 54 to 56 north, 22 to 24 east. Times are UTC. Fields are separated by one space.
+
+**`findings.txt`**: one line per square, hour and signal where at least 2 aircraft were hit.
+
+    2026-12-21T16Z N58E024 gps-lost 2 3 151e7a,781225
+
+| Field | Meaning |
+|---|---|
+| 1 | hour |
+| 2 | square |
+| 3 | signal, `gps-lost` or `gps-low` |
+| 4 | aircraft hit |
+| 5 | aircraft that could have shown the signal: field 5 (`gps-lost`) or 7 (`gps-low`) of `cells.txt` |
+| 6 | ICAO hex of the aircraft hit |
+
+**`evidence.txt`**: every archive point of those aircraft from 60 seconds before to 60 seconds after what was seen, sorted by aircraft and time. To see the evidence of a finding, take its aircraft around its hour:
+
+    grep -E '^(151e7a|781225) 2026-12-21T1[567]' out/evidence.txt
+
+| Field | Meaning |
+|---|---|
+| 1 | ICAO hex |
+| 2 | time; the archive counts seconds from 00:00 |
+| 3, 4 | latitude, longitude |
+| 5 | barometric altitude in feet, or `ground` |
+| 6, 7 | ground speed in knots, track in degrees |
+| 8 | position source: `adsb_icao` is broadcast by the aircraft, `mlat` is measured by receivers on the ground |
+| 9 to 12 | accuracy fields `nic`, `rc`, `nac_p`, `sil` |
+
+A value the archive does not have is `-`. Flight numbers are left out, because for private aircraft they are often the registration.
+
+**`cells.txt`**: one line per square and hour with any aircraft at 10,000 ft or above, so that a quiet place can be told from an unseen one.
+
+| Field | Aircraft counted |
+|---|---|
+| 1, 2 | hour, square |
+| 3 | seen |
+| 4 | with a broadcast position |
+| 5 | with 3 or more `mlat` points |
+| 6 | hit by `gps-lost` |
+| 7 | with 2 or more `nic` values |
+| 8 | hit by `gps-low` |
+
+If field 5 is 0, `gps-lost` may have been blind there: the archive keeps `mlat` points only while an aircraft broadcasts no position, so they show that measuring works, but their absence proves nothing. If field 7 is 0 or 1, `gps-low` could not find anything.
+
+**`health.txt`**: the health line. It is written last.
+
+### The two signals
+
+Both use only points at 10,000 ft and above, except that a good `nic` counts at any height.
+
+- `gps-lost`: the broadcast position stops for more than 60 seconds and less than 1 hour, then returns, with 3 or more `mlat` points in between. The aircraft counts in each square and hour that holds 3 or more of those points.
+- `gps-low`: 2 or more reports with `nic` under 5, at most 30 minutes after the same aircraft last reported 7 or more. Later than that, the aircraft may have carried a broken receiver away from the cause. If the broadcast position jumps faster than an aircraft flies, the report is placed where the aircraft last could have been: some victims near Dubai send 0N 0E.
+
+A third signal, false positions, needs the archive's `mlatonly` series and is not built. It would be one more `Signal` in `internal/gps`.
+
+The thresholds were chosen on one day, 2026-12-21, before any comparison with the FAA test windows in `truth/`, and are not to be tuned against them. On that same day:
+
+| Signal | Baltic to Black Sea, eastern Mediterranean to Gulf | Myanmar, India-Pakistan border, Korea | Elsewhere |
+|---|---|---|---|
+| `gps-lost` | 449 | 0 | 8 |
+| `gps-low` | 423 | 35 | 20 |
+| Squares and hours with traffic | about 4,400 | about 1,000 | about 35,100 |
+
+The first two columns are regions named in aviation warnings or press reports. "Elsewhere" is not proven false: the 8 are around Denmark, next to the first region, and 16 of the 20 lie along the southern United States, Texas to Florida, from 15 to 21 UTC.
+
 ### Speed
 
 The whole prod day of 2026-12-21, 3.46 GB of tar through a pipe, limited to 4 cores of a Ryzen 7 2700X on a machine doing other work. One run each, 2026-12-22.
@@ -25,6 +97,8 @@ The whole prod day of 2026-12-21, 3.46 GB of tar through a pipe, limited to 4 co
 | the same with a hand-written JSON scanner | 60 s | 196 s | 161 MB |
 | plain Python, 4-core GitHub runner | 104 s | | |
 | plain Python, 12 threads on the same Ryzen | 99 s | | |
+
+`airwake day` on the same day took 94 and 110 s in two runs, with 222 MB at most. Its files are 18 MB, 4 MB packed.
 
 airwake uses the standard library decoder: the hand-written scanner saved 16 s a day, which does not pay for keeping a JSON parser of our own.
 
