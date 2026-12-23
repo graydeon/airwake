@@ -2,7 +2,7 @@
 
 airwake reads the open history of aircraft flights and publishes a record of what it finds: GPS interference first, other patterns later. Each finding is one line that anyone can check against the public archive with the same tool. It is built to be driven by agents through its command line.
 
-Built so far: a reader that streams one archive day, and the first detector, GPS interference. The first version of the detector failed its score against known FAA jamming tests, and the present version has not been scored, so read its findings as candidates.
+Built so far: a reader that streams one archive day, and the first detector, GPS interference. Its first version failed its first score, against scheduled FAA GPS tests. The present version has not been scored on days it was not tuned on, so read its findings as candidates.
 
 ## Read a day
 
@@ -73,22 +73,22 @@ If field 5 is 0, `gps-lost` may have been blind there: the archive keeps `mlat` 
 Both use only points at 10,000 ft and above, except that a good `nic` counts at any height.
 
 - `gps-lost`: the broadcast position stops for more than 60 seconds and less than 1 hour, then returns, with 3 or more `mlat` points in between. The aircraft counts in each square and hour that holds 3 or more of those points.
-- `gps-low`: 2 or more reports with `nic` under 5, at most 30 minutes after the same aircraft last reported 7 or more. Later than that, the aircraft may have carried a broken receiver away from the cause. If the broadcast position jumps faster than an aircraft flies, the report is placed where the aircraft last could have been: some victims near Dubai send 0N 0E. Reports up to 60 seconds after a hard turn do not count: at a bank of 45 degrees or more, worked out from speed and change of track, the antenna loses satellites without any interference.
+- `gps-low`: 2 or more reports with `nic` under 5, at most 30 minutes after the same aircraft last reported 7 or more. Later than that, the aircraft may have carried a broken receiver away from the cause. If the broadcast position jumps faster than an aircraft flies, the report is placed where the aircraft last could have been: some victims near Dubai send 0N 0E. Reports up to 2 minutes after a hard turn do not count, because in a steep bank the aircraft's own body hides satellites from its antenna. A hard turn is two reports of the track in a row that each need a bank of 30 degrees or more, the same way, worked out from speed and change of track. One jump of the track is not enough: jamming causes those too. The archive's own roll angle is not used, because the military aircraft concerned hardly ever send it.
 
 A third signal, false positions, needs the archive's `mlatonly` series and is not built. It would be one more `Signal` in `internal/gps`.
 
-The thresholds were chosen on one day, 2026-12-21, before any comparison with the FAA test windows in `truth/`, and are not to be tuned against them. The exception is the hard-turn rule. It was added after the detector failed its first score, on the windows of November 2026 (25 of 153 flagged, 70% needed; 27 of 452 controls, under 5% needed): most false alarms were aircraft in hard turns. It was worked out on days from 2026-10-20 to 2026-12-08, so 2026-10-18 to 2026-12-14 cannot be used for a new score.
+The thresholds were chosen on one day, 2026-12-21, before any comparison with the FAA test windows in `truth/`. The hard-turn rule came later. The first score, on November 2026, flagged 25 of 153 test windows, where 70% was needed, and 27 of 452 control periods, where under 5% was allowed. Nearly all of those control flags were military aircraft turning hard. The rule was then chosen on 2026-10-18 to 2026-12-14, so those days are practice and cannot be used for a score again. On them it leaves 21 windows and 6 controls flagged.
 
-On 2026-12-21, with the hard-turn rule:
+Squares and hours flagged on 2026-12-21:
 
 | Signal | Baltic to Black Sea, eastern Mediterranean to Gulf | Myanmar, India-Pakistan border, Korea | Elsewhere |
 |---|---|---|---|
 | `gps-lost` | 449 | 0 | 8 |
-| `gps-low` | 348 | 22 | 4 |
+| `gps-low` | 417 | 27 | 5 |
 | `gps-low` before the hard-turn rule | 423 | 35 | 20 |
 | Squares and hours with traffic | about 4,400 | about 1,000 | about 35,100 |
 
-The first two columns are regions named in aviation warnings or press reports. "Elsewhere" is not proven false: the 8 are around Denmark, next to the first region. The rule also costs true findings, since jammed aircraft sometimes report a wrong track that looks like a turn.
+The first two columns are regions named in aviation warnings or press reports. "Elsewhere" is not proven false: the 8 are around Denmark, next to the first region.
 
 ### Speed
 

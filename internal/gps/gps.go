@@ -24,11 +24,9 @@ import (
 	"github.com/graydeon/airwake/internal/trace"
 )
 
-// The thresholds were chosen on 2026-12-21, except hardBank and turnQuiet:
-// those came later, from days between 2026-10-20 and 2026-12-08, after the
-// first score against the FAA test windows in truth/ failed. Days from
-// 2026-10-18 to 2026-12-14 can therefore not be used to score them. None may
-// be changed to fit the windows.
+// The thresholds were chosen on 2026-12-21, except the three for turns. Those
+// were chosen on 2026-10-18 to 2026-12-14, after the first score against the
+// FAA test windows in truth/ failed, so those days cannot score them again.
 const (
 	minAircraft = 2 // in one cell-hour, for a finding; one alone may be a faulty unit
 
@@ -43,9 +41,9 @@ const (
 	lowWithin = 1800 // seconds since the last good NIC; later, the aircraft may have carried the fault away from its cause
 	lowPoints = 2    // low NIC reports in the cell-hour for an aircraft to count
 
-	hardBank  = 45 // degrees, steeper than airliners fly; the antenna on the roof then loses satellites
-	turnMax   = 30 // seconds between two reports of the track, to tell a turn from them
-	turnQuiet = 60 // seconds after a hard turn in which a low NIC says nothing about interference
+	turnBank  = 30  // degrees; airliners seldom lean more, and the antenna on the roof then loses satellites
+	turnLeg   = 30  // seconds at most between two reports of the track, to tell a turn from them
+	turnQuiet = 120 // seconds after a hard turn in which a low NIC says nothing about interference
 
 	maxSpeed = 0.4 // km a second, about 780 kt; a faster jump means a false position
 
@@ -147,7 +145,8 @@ func (d *Day) Add(a *trace.Aircraft) {
 	last := math.Inf(-1)   // time of the last broadcast position
 	good := math.Inf(-1)   // time of the last good NIC
 	turned := math.Inf(-1) // time of the last hard turn
-	var way *trace.Point   // last broadcast point with speed and track
+	lean := 0.0            // bank on the last leg, negative to the left
+	var way *trace.Point   // end of that leg: the last broadcast point with speed and track
 	var real *trace.Point  // last point the aircraft can have flown to
 	var gap []*trace.Point // measured points since last
 	for i := range a.Points {
@@ -157,10 +156,17 @@ func (d *Day) Add(a *trace.Aircraft) {
 			good = p.T
 		}
 		if broadcast && p.GS >= 0 && p.Track >= 0 {
-			if way != nil && p.T-way.T <= turnMax && bank(way, p) >= hardBank {
-				turned = p.T
+			if way == nil || p.T-way.T > turnLeg {
+				way, lean = p, 0
+			} else if p.T > way.T {
+				// Two legs the same way: jamming also makes the track jump, but not twice alike.
+				was := lean
+				lean = bank(way, p)
+				if min(was, lean) >= turnBank || max(was, lean) <= -turnBank {
+					turned = p.T
+				}
+				way = p
 			}
-			way = p
 		}
 		if real == nil || reachable(real, p) {
 			real = p
@@ -170,9 +176,10 @@ func (d *Day) Add(a *trace.Aircraft) {
 		}
 		switch {
 		case broadcast:
-			low := p.NIC < nicLow && p.T-good <= lowWithin && p.T-turned > turnQuiet
+			fell := p.NIC < nicLow && p.T-good <= lowWithin
+			low := fell && p.T-turned > turnQuiet
 			where := p
-			if low {
+			if fell {
 				where = real // a false position must not place a finding
 			}
 			m := at(p.T, where)
@@ -266,14 +273,11 @@ func reachable(a, b *trace.Point) bool {
 	return math.Hypot(b.Lat-a.Lat, dlon)*111.2 <= 5+maxSpeed*(b.T-a.T)
 }
 
-// bank is the angle, in degrees, at which an aircraft must lean to turn from
-// the track at a to the track at b in level flight.
+// bank is how far, in degrees, an aircraft must lean to turn from the track at
+// a to the track at b in level flight.
 func bank(a, b *trace.Point) float64 {
-	if b.T <= a.T {
-		return 0
-	}
-	turn := math.Abs(math.Remainder(b.Track-a.Track, 360)) * math.Pi / 180 / (b.T - a.T)
-	return math.Atan(b.GS*0.5144*turn/9.81) * 180 / math.Pi
+	rate := math.Remainder(b.Track-a.Track, 360) * math.Pi / 180 / (b.T - a.T)
+	return math.Atan(b.GS*0.5144*rate/9.81) * 180 / math.Pi
 }
 
 func add(n *int, yes bool) {

@@ -98,13 +98,21 @@ func TestRules(t *testing.T) {
 	below := func(f func(float64, *trace.Point)) func(float64, *trace.Point) {
 		return func(t float64, p *trace.Point) { f(t, p); p.Alt = 9975 }
 	}
-	// turning flies at 400 kt, changes track by step degrees every 5 s until second 600, then flies straight.
-	turning := func(step float64, f func(float64, *trace.Point)) func(float64, *trace.Point) {
+	// turning flies at 400 kt and changes track by step(t) degrees every 5 s until second 600.
+	turning := func(step func(t float64) float64, f func(float64, *trace.Point)) func(float64, *trace.Point) {
+		track := 0.0
 		return func(t float64, p *trace.Point) {
 			f(t, p)
-			p.GS, p.Track = 400, math.Mod(step*min(t, 600)/5, 360)
+			if t == 0 {
+				track = 180
+			} else if t <= 600 {
+				track = math.Mod(track+step(t)+360, 360)
+			}
+			p.GS, p.Track = 400, track
 		}
 	}
+	always := func(step float64) func(float64) float64 { return func(float64) float64 { return step } }
+	jumps := func(t float64) float64 { return 20 * (1 - 2*math.Mod(t/5, 2)) } // out and back
 	const lost, lowNIC = "2026-12-21T01Z N50E010 gps-lost 2 2 a,b\n", "2026-12-21T01Z N50E010 gps-low 2 2 a,b\n"
 	for _, c := range []struct {
 		name string
@@ -119,11 +127,13 @@ func TestRules(t *testing.T) {
 		{"low", low(600, 900), lowNIC},
 		{"one low report", low(600, 605), ""},
 		{"low from the start", low(0, 3600), ""},
-		{"low in a hard turn", turning(20, low(300, 600)), ""},           // 55 degrees of bank
-		{"low in an airliner's turn", turning(5, low(300, 600)), lowNIC}, // 20 degrees
-		{"low within 60 s of a hard turn", turning(20, low(600, 665)), ""},
-		{"low later than that", turning(20, low(600, 675)), lowNIC},
-		{"lost in a hard turn", turning(20, gap(300, 500)), lost},
+		{"low in a hard right turn", turning(always(10), low(300, 600)), ""}, // 36 degrees of bank
+		{"low in a hard left turn", turning(always(-10), low(300, 600)), ""},
+		{"low in an airliner's turn", turning(always(5), low(300, 600)), lowNIC}, // 20 degrees
+		{"low while the track jumps", turning(jumps, low(300, 600)), lowNIC},
+		{"low until 120 s after a hard turn", turning(always(10), low(605, 725)), ""},
+		{"low later than that", turning(always(10), low(605, 735)), lowNIC},
+		{"lost in a hard turn", turning(always(10), gap(300, 500)), lost},
 		{"low below 10000 ft", below(low(600, 900)), ""},
 		{"low long after the last good one", func(t float64, p *trace.Point) {
 			if t > 600 {
