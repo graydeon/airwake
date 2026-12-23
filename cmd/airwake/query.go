@@ -1,0 +1,465 @@
+package main
+
+import (
+	"archive/tar"
+	"bufio"
+	"compress/gzip"
+	"context"
+	"errors"
+	"fmt"
+	"io"
+	"maps"
+	"math"
+	"net/http"
+	"os"
+	"path"
+	"path/filepath"
+	"regexp"
+	"slices"
+	"sort"
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/graydeon/airwake/internal/gps"
+)
+
+// The query commands read the published record: one DAY.tar.gz per day and a
+// health.txt in release days-YEAR. Days are fetched when first asked for and
+// kept, so the second question about a month needs no network.
+
+const daysURL = "https://github.com/graydeon/airwake/releases/download"
+
+// errPartial means the answer was printed, but not every day asked for was read
+// in full. The caller exits 3, so a gap cannot pass for a quiet day.
+var errPartial = errors.New("not every day was read in full")
+
+var squareRE = regexp.MustCompile(`^[NS]\d\d[EW]\d\d\d$`)
+
+// question is what the arguments ask, told apart by their shape.
+type question struct {
+	lo, hi string          // first and last hour, as 2026-09-10T00
+	where  map[string]bool // squares; nil is everywhere
+	signal string          // "" is both
+}
+
+func parse(args []string) (q question, err error) {
+	for _, a := range args {
+		switch {
+		case a == "gps-lost" || a == "gps-low":
+			q.signal = a
+		case squareRE.MatchString(a):
+			q.where = map[string]bool{a: true}
+		case strings.Contains(a, ","):
+			if q.where, err = around(a); err != nil {
+				return q, err
+			}
+		default:
+			from, to, ranged := strings.Cut(strings.TrimSuffix(a, "Z"), "..")
+			if !ranged {
+				to = from
+			}
+			if q.lo, _, err = span(from); err != nil {
+				return q, err
+			}
+			if _, q.hi, err = span(strings.TrimSuffix(to, "Z")); err != nil {
+				return q, err
+			}
+		}
+	}
+	if q.lo == "" {
+		return q, errors.New("say when: 2026, 2026-09, 2026-09-10, 2026-09-10T14 or FROM..TO")
+	}
+	if q.hi < q.lo {
+		return q, errors.New("the range ends before it starts")
+	}
+	return q, nil
+}
+
+// span gives the first and last hour of a year, month, day or hour.
+func span(s string) (lo, hi string, err error) {
+	const hour = "2006-01-02T15"
+	for i, layout := range []string{"2006", "2006-01", "2006-01-02", hour} {
+		t, err := time.Parse(layout, s)
+		if err != nil {
+			continue
+		}
+		end := [...]time.Time{t.AddDate(1, 0, 0), t.AddDate(0, 1, 0), t.AddDate(0, 0, 1), t.Add(time.Hour)}[i]
+		return t.Format(hour), end.Add(-time.Hour).Format(hour), nil
+	}
+	return "", "", fmt.Errorf("%q is not a time, a square (N54E022), a place (LAT,LON or LAT,LON,MILES) or a signal", s)
+}
+
+// around gives the squares of "LAT,LON" (the one holding the point) or
+// "LAT,LON,MILES" (those whose centre is within that many nautical miles, and
+// the one holding the point).
+func around(s string) (map[string]bool, error) {
+	var v []float64
+	for _, f := range strings.Split(s, ",") {
+		x, err := strconv.ParseFloat(f, 64)
+		if err != nil {
+			return nil, fmt.Errorf("%q: want LAT,LON or LAT,LON,MILES", s)
+		}
+		v = append(v, x)
+	}
+	if len(v) < 2 || len(v) > 3 || math.Abs(v[0]) > 90 || math.Abs(v[1]) > 180 {
+		return nil, fmt.Errorf("%q: want LAT,LON or LAT,LON,MILES", s)
+	}
+	even := func(x float64) int { return 2 * int(math.Floor(x/2)) }
+	set := map[string]bool{gps.Cell{Lat: even(v[0]), Lon: even(v[1])}.String(): true}
+	if len(v) == 3 {
+		rad := func(d float64) float64 { return d * math.Pi / 180 }
+		for lat := -90; lat < 90; lat += 2 {
+			for lon := -180; lon < 180; lon += 2 {
+				a, b := rad(v[0]), rad(float64(lat)+1)
+				h := math.Pow(math.Sin((b-a)/2), 2) +
+					math.Cos(a)*math.Cos(b)*math.Pow(math.Sin(rad(float64(lon)+1-v[1])/2), 2)
+				if 2*3440.065*math.Asin(math.Sqrt(h)) <= v[2] {
+					set[gps.Cell{Lat: lat, Lon: lon}.String()] = true
+				}
+			}
+		}
+	}
+	return set, nil
+}
+
+// match reports whether a line of findings.txt or cells.txt is asked for.
+// Fields 1 and 2 of both are hour and square.
+func (q question) match(f []string) bool {
+	return len(f) >= 3 && f[0][:13] >= q.lo && f[0][:13] <= q.hi && (q.where == nil || q.where[f[1]])
+}
+
+// store is the local copy of the record.
+type store struct {
+	dir, url string
+	log      io.Writer
+	health   map[string]map[string]string // year, day: line of health.txt
+}
+
+func open(log io.Writer) (*store, error) {
+	s := &store{os.Getenv("AIRWAKE_DAYS"), os.Getenv("AIRWAKE_URL"), log, map[string]map[string]string{}}
+	if s.url == "" {
+		s.url = daysURL
+	}
+	if s.dir == "" {
+		c, err := os.UserCacheDir()
+		if err != nil {
+			return nil, fmt.Errorf("%w; set AIRWAKE_DAYS to a directory", err)
+		}
+		s.dir = filepath.Join(c, "airwake", "days")
+	}
+	return s, nil
+}
+
+// fetch downloads a file of the record, trying three times. A try is given up
+// when no byte has come for 30 seconds: a stalled download would hang for ever.
+func (s *store) fetch(name, to string) (err error) {
+	for try := 0; try < 3; try++ {
+		if err = s.fetch1(name, to); err == nil || errors.Is(err, errGone) {
+			break
+		}
+	}
+	return err
+}
+
+var errGone = errors.New("not there")
+
+func (s *store) fetch1(name, to string) error {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	stall := time.AfterFunc(30*time.Second, cancel)
+	req, _ := http.NewRequestWithContext(ctx, "GET", s.url+"/"+name, nil)
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode == 404 {
+		return fmt.Errorf("%s/%s: %w", s.url, name, errGone)
+	}
+	if resp.StatusCode != 200 {
+		return fmt.Errorf("%s/%s: %s", s.url, name, resp.Status)
+	}
+	if err := os.MkdirAll(filepath.Dir(to), 0o777); err != nil {
+		return err
+	}
+	f, err := os.Create(to + ".part")
+	if err != nil {
+		return err
+	}
+	for buf := make([]byte, 1<<16); err == nil; {
+		var n int
+		n, err = resp.Body.Read(buf)
+		stall.Reset(30 * time.Second)
+		if _, werr := f.Write(buf[:n]); werr != nil {
+			err = werr
+		}
+	}
+	if cerr := f.Close(); err == io.EOF {
+		err = cerr
+	}
+	if err != nil {
+		os.Remove(to + ".part")
+		return err
+	}
+	return os.Rename(to+".part", to)
+}
+
+// line gives the health line of a day, or "" if the record does not list it.
+// health.txt is fetched again when the copy is over an hour old.
+func (s *store) line(day string) (string, error) {
+	year := day[:4]
+	if s.health[year] == nil {
+		p := filepath.Join(s.dir, year, "health.txt")
+		st, err := os.Stat(p)
+		if err != nil || time.Since(st.ModTime()) > time.Hour {
+			if ferr := s.fetch("days-"+year+"/health.txt", p); ferr != nil {
+				if err != nil {
+					return "", fmt.Errorf("no list of days for %s: %w", year, ferr)
+				}
+				fmt.Fprintf(s.log, "airwake: using the list of days from %s: %v\n", st.ModTime().Format("2006-01-02 15:04"), ferr)
+			}
+		}
+		b, err := os.ReadFile(p)
+		if err != nil {
+			return "", err
+		}
+		s.health[year] = map[string]string{}
+		for _, l := range strings.Split(string(b), "\n") {
+			if d, _, ok := strings.Cut(l, " "); ok {
+				s.health[year][d] = l
+			}
+		}
+	}
+	return s.health[year][day], nil
+}
+
+// archive gives the path of a day's results, fetching them if the local copy
+// is missing or was made from another health line (an older engine, say).
+func (s *store) archive(day, line string) (string, error) {
+	p := filepath.Join(s.dir, day[:4], day+".tar.gz")
+	if b, err := os.ReadFile(p + ".line"); err == nil && string(b) == line {
+		if _, err := os.Stat(p); err == nil {
+			return p, nil
+		}
+	}
+	fmt.Fprintln(s.log, "airwake: fetching", day)
+	if err := s.fetch("days-"+day[:4]+"/"+day+".tar.gz", p); err != nil {
+		return "", err
+	}
+	var inner string
+	if err := readDay(p, map[string]func(string){"health.txt": func(l string) { inner = l }}); err != nil {
+		return "", fmt.Errorf("%s: %w", p, err)
+	}
+	if f := strings.Fields(line); len(f) < 6 || inner != day+" "+strings.Join(f[5:], " ") {
+		return "", fmt.Errorf("%s holds %q, but the list of days says %q", p, inner, line)
+	}
+	return p, os.WriteFile(p+".line", []byte(line), 0o666)
+}
+
+// readDay hands each line of the named files in a day's archive to its function.
+func readDay(p string, fns map[string]func(string)) error {
+	f, err := os.Open(p)
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+	z, err := gzip.NewReader(f)
+	if err != nil {
+		return err
+	}
+	for tr := tar.NewReader(z); ; {
+		h, err := tr.Next()
+		if err == io.EOF {
+			return nil
+		}
+		if err != nil {
+			return err
+		}
+		fn := fns[path.Base(h.Name)]
+		if fn == nil {
+			continue
+		}
+		sc := bufio.NewScanner(tr)
+		sc.Buffer(nil, 1<<26)
+		for sc.Scan() {
+			fn(sc.Text())
+		}
+		if err := sc.Err(); err != nil {
+			return err
+		}
+	}
+}
+
+// each reads the days of q, oldest first, and then says on log which days
+// were read and which were not. It returns errPartial unless all were ok.
+func (s *store) each(q question, fns map[string]func(string)) error {
+	first, _ := time.Parse("2006-01-02", q.lo[:10])
+	last, _ := time.Parse("2006-01-02", q.hi[:10])
+	asked, read := 0, 0
+	engines, gaps := map[string]int{}, map[string][]string{}
+	for t := first; !t.After(last); t = t.AddDate(0, 0, 1) {
+		day := t.Format("2006-01-02")
+		line, err := s.line(day)
+		if err != nil {
+			return err
+		}
+		asked++
+		f := append(strings.Fields(line), "unlisted", "unlisted")
+		if f[1] != "ok" {
+			gaps[f[1]] = append(gaps[f[1]], day)
+		}
+		if f[1] != "ok" && f[1] != "thin" {
+			continue
+		}
+		p, err := s.archive(day, line)
+		if err == nil {
+			err = readDay(p, fns)
+		}
+		if err != nil {
+			return err
+		}
+		read++
+		engines[f[4]]++
+	}
+	fmt.Fprintf(s.log, "days asked=%d read=%d", asked, read)
+	for _, e := range slices.Sorted(maps.Keys(engines)) {
+		fmt.Fprintf(s.log, " engine %s=%d", e, engines[e])
+	}
+	fmt.Fprintln(s.log)
+	for _, status := range slices.Sorted(maps.Keys(gaps)) {
+		note := "not read"
+		if status == "thin" {
+			note = "read, but not a quiet day"
+		}
+		fmt.Fprintf(s.log, "%s (%s): %s\n", status, note, runs(gaps[status]))
+	}
+	if len(gaps) > 0 {
+		return errPartial
+	}
+	return nil
+}
+
+// runs writes sorted days as runs: 2026-01-01..2026-01-05 2026-02-03.
+func runs(days []string) string {
+	var b []string
+	for i := 0; i < len(days); {
+		j := i
+		for t, _ := time.Parse("2006-01-02", days[i]); j+1 < len(days) && days[j+1] == t.AddDate(0, 0, j+1-i).Format("2006-01-02"); j++ {
+		}
+		if j > i {
+			b = append(b, days[i]+".."+days[j])
+		} else {
+			b = append(b, days[i])
+		}
+		i = j + 1
+	}
+	return strings.Join(b, " ")
+}
+
+// find prints the finding lines asked for.
+func find(s *store, q question, out io.Writer) error {
+	w := bufio.NewWriter(out)
+	err := s.each(q, map[string]func(string){"findings.txt": func(l string) {
+		if f := strings.Fields(l); q.match(f) && (q.signal == "" || f[2] == q.signal) {
+			fmt.Fprintln(w, l)
+		}
+	}})
+	w.Flush()
+	return err
+}
+
+// places prints one line for each square with a finding, most hours first.
+func places(s *store, q question, out io.Writer) error {
+	type place struct {
+		hours, days, aircraft map[string]bool
+		seen                  int
+	}
+	all := map[string]*place{}
+	seen := map[string]int{}
+	err := s.each(q, map[string]func(string){
+		"findings.txt": func(l string) {
+			f := strings.Fields(l)
+			if !q.match(f) || q.signal != "" && f[2] != q.signal {
+				return
+			}
+			p := all[f[1]]
+			if p == nil {
+				p = &place{map[string]bool{}, map[string]bool{}, map[string]bool{}, 0}
+				all[f[1]] = p
+			}
+			p.hours[f[0]], p.days[f[0][:10]] = true, true
+			if len(f) > 5 {
+				for _, a := range strings.Split(f[5], ",") {
+					p.aircraft[a] = true
+				}
+			}
+		},
+		"cells.txt": func(l string) {
+			if f := strings.Fields(l); q.match(f) {
+				seen[f[1]]++
+			}
+		},
+	})
+	names := slices.Collect(maps.Keys(all))
+	sort.Slice(names, func(i, j int) bool {
+		a, b := len(all[names[i]].hours), len(all[names[j]].hours)
+		return a > b || a == b && names[i] < names[j]
+	})
+	for _, n := range names {
+		p := all[n]
+		hours := slices.Sorted(maps.Keys(p.hours))
+		fmt.Fprintf(out, "%s hours=%d seen=%d days=%d aircraft=%d first=%s last=%s\n",
+			n, len(hours), seen[n], len(p.days), len(p.aircraft), hours[0], hours[len(hours)-1])
+	}
+	return err
+}
+
+// look prints all the record holds on one square and hour: the day's health
+// line, the square's counts, its findings and their evidence.
+func look(s *store, q question, out io.Writer) error {
+	if q.lo != q.hi || len(q.where) != 1 {
+		return errors.New("look wants one hour and one square: airwake look 2026-09-10T14 N22E054")
+	}
+	line, err := s.line(q.lo[:10])
+	if err != nil {
+		return err
+	}
+	fmt.Fprintln(out, "day", line)
+	hour, _ := time.Parse("2006-01-02T15", q.lo)
+	from, to := hour.Add(-time.Hour).Format("2006-01-02T15"), hour.Add(time.Hour).Format("2006-01-02T15")
+	hit, cell := map[string]bool{}, false
+	var evidence []string // evidence.txt comes before findings.txt in the archive
+	w := bufio.NewWriter(out)
+	err = s.each(q, map[string]func(string){
+		"cells.txt": func(l string) {
+			if q.match(strings.Fields(l)) {
+				cell = true
+				fmt.Fprintln(w, "cell", l)
+			}
+		},
+		"findings.txt": func(l string) {
+			if f := strings.Fields(l); q.match(f) {
+				fmt.Fprintln(w, "finding", l)
+				for _, a := range strings.Split(f[len(f)-1], ",") {
+					hit[a] = true
+				}
+			}
+		},
+		"evidence.txt": func(l string) {
+			if f := strings.Fields(l); len(f) > 1 && len(f[1]) >= 13 && f[1][:13] >= from && f[1][:13] <= to {
+				evidence = append(evidence, l)
+			}
+		},
+	})
+	for _, l := range evidence {
+		if a, _, _ := strings.Cut(l, " "); hit[a] {
+			fmt.Fprintln(w, "evidence", l)
+		}
+	}
+	if !cell && (err == nil || err == errPartial) && strings.Contains(line, " ok ") {
+		fmt.Fprintln(w, "cell", q.lo+"Z", slices.Collect(maps.Keys(q.where))[0], "not seen: no aircraft at 10,000 ft or above")
+	}
+	w.Flush()
+	return err
+}

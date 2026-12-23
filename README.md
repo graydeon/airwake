@@ -2,13 +2,48 @@
 
 airwake reads the open history of aircraft flights and publishes a record of what it finds: GPS interference first, other patterns later. Each finding is one line that anyone can check against the public archive with the same tool. It is built to be driven by agents through its command line.
 
-Built so far: a reader that streams one archive day, and the first detector, GPS interference. Its first version failed its first score, against scheduled FAA GPS tests. One of the two marks was then replaced, and the present version passed them on days it was not tuned on: it rarely flags a place and hour without a test, but it flagged only 19 of 160 scheduled test windows. Read its findings as candidates. Both scores are in [score/](score/README.md).
+Built so far: a reader that streams one archive day, the first detector, GPS interference, and three commands that ask the published record. Its first version failed its first score, against scheduled FAA GPS tests. One of the two marks was then replaced, and the present version passed them on days it was not tuned on: it rarely flags a place and hour without a test, but it flagged only 19 of 160 scheduled test windows. Read its findings as candidates. Both scores are in [score/](score/README.md).
 
-## Read a day
+## Ask the record
 
 Needs Go 1.27. The program is one static binary and does not need AVX.
 
     CGO_ENABLED=0 go install ./cmd/airwake
+
+Three commands read what airwake has published, without the archive. Each needs a time; a place and a signal narrow it.
+
+    airwake places 2026-09                       # where, over a month
+    airwake find 2026-09-10 59.4,24.8,150        # findings within 150 nautical miles of a point
+    airwake find 2026-08-18..2026-10-14 N58E024 gps-lost
+    airwake look 2026-09-10T14 N22E054           # everything on one square and hour
+
+| Argument | Forms |
+|---|---|
+| when | `2026`, `2026-09`, `2026-09-10`, `2026-09-10T14`, or `FROM..TO` of any two; UTC |
+| where | a square (`N54E022`), `LAT,LON` (the square holding it), or `LAT,LON,MILES` (squares whose centre is within that many nautical miles) |
+| signal | `gps-lost` or `gps-low` |
+
+- **`find`** prints lines of `findings.txt`, described below.
+- **`places`** prints one line per square with a finding, most hours first:
+
+      N52E022 hours=151 seen=167 days=7 aircraft=520 first=2026-09-08T00Z last=2026-09-14T22Z
+
+  `hours` had a finding, `seen` had any aircraft at 10,000 ft or above, `aircraft` counts different aircraft hit.
+- **`look`** prints the day's line of `health.txt` (`day`), the square's line of `cells.txt` (`cell`), its findings (`finding`) and the archive points behind them from the hour before to the hour after (`evidence`). A square with no aircraft says `not seen`, which is not the same as quiet.
+
+Standard error says which days were read and by which engine:
+
+    days asked=5 read=2 engine d09a6901d8cc=2
+    notrun (not read): 2026-08-15..2026-08-17
+
+**Exit status 3** means the answer was printed, but a day asked for has no full result. Nothing found there is not the same as nothing there. Days of different engines were made by different versions of the detector; do not compare their counts.
+
+Days are fetched from the release `days-YEAR` when first asked for, about 5 MB each, and kept in the directory named by `AIRWAKE_DAYS` (default: the user's cache directory). A day is fetched again when its line in `health.txt` changes. `AIRWAKE_URL` points the commands at a fork's releases.
+
+There is no command that follows one aircraft, on purpose.
+
+## Read a day
+
     cat v2026.12.21-planes-readsb-prod-0.tar.a? | airwake health
 
     2026-12-21 aircraft=61736 points=94295739 detail=23584716 bad=0
