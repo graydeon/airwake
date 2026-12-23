@@ -110,6 +110,19 @@ Both use only points at 10,000 ft and above, except that a good `nic` counts at 
 - `gps-lost`: the broadcast position stops for more than 60 seconds and less than 1 hour, then returns, with 3 or more `mlat` points in between. The aircraft counts in each square and hour that holds 3 or more of those points.
 - `gps-low`: 2 or more reports with `nic` under 5, at most 30 minutes after the same aircraft last reported 7 or more. Later than that, the aircraft may have carried a broken receiver away from the cause. If the broadcast position jumps faster than an aircraft flies, the report is placed where the aircraft last could have been: some victims near Dubai send 0N 0E. Reports up to 2 minutes after a hard turn do not count, because in a steep bank the aircraft's own body hides satellites from its antenna. A hard turn is two reports of the track in a row that each need a bank of 30 degrees or more, the same way, worked out from speed and change of track. One jump of the track is not enough: jamming causes those too. The archive's own roll angle is not used, because the military aircraft concerned hardly ever send it.
 
+### Do not compare `gps-lost` between months
+
+`gps-lost` can only see an aircraft that receivers on the ground measured, and how often that happens changed through 2026. On three sample days of each month (the 8th, 15th and 20th), the share of aircraft with 3 or more `mlat` points in a square and hour was:
+
+| Months | Share | `gps-lost` hits a day |
+|---|---|---|
+| January to May | 0.5% to 1.1%; 0.24% on 04-20, 0.26% on 05-08 | 130 to 2,100 |
+| June and July | 1.0% to 1.3% | 1,500 to 2,900 |
+| August to October | 1.4% to 1.9% | 3,000 to 4,300 |
+| November and December | 1.0% to 1.2% | 1,900 to 3,000 |
+
+So more `gps-lost` findings in autumn than in spring does not show more interference, and on some days the signal was close to blind. `gps-low` does not depend on this and stayed level all year, at 1,500 to 3,800 hits a day; use it for trends. The share itself mixes two things this check cannot separate: `mlat` points appear only while an aircraft sends no position, so both better coverage and more interference raise it. For one place and hour, field 5 of `cells.txt` says whether `gps-lost` could see.
+
 A third signal, false positions, needs the archive's `mlatonly` series and is not built. It would be one more `Signal` in `internal/gps`.
 
 The thresholds were chosen on one day, 2026-12-21, before any comparison with the FAA test windows in `truth/`. The hard-turn rule came later. The first score, on November 2026, flagged 25 of 153 test windows, where 70% was needed, and 27 of 452 control periods, where under 5% was allowed. Nearly all of those control flags were military aircraft turning hard. The rule was then chosen on 2026-10-18 to 2026-12-14, so those days are practice and cannot be used for a score again. On them it leaves 21 windows and 6 controls flagged.
