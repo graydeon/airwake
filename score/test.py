@@ -52,9 +52,10 @@ days needed=13 failed=1 ok=8 thin=1 unlisted=3
 engine e1 days=8
 windows 4 testable=2 flagged=1 day-thin=1 few-aircraft=1
 controls 8 kept=4 flagged=2 day-failed=1 day-thin=1 overlaps=2
-windows-flagged 1/2 50.0%, at least 70% passes
-controls-flagged 2/4 50.0%, under 5% passes
+mark 1 controls-flagged 2/4 50.0%, under 5% passes: fail
+mark 2 windows-to-controls 1.00, at least 3 passes, or any window if no control: fail
 result FAIL
+information windows-flagged 1/2 50.0% (replaced mark: at least 70%)
 near-empty windows=1 controls=1 (kept, but no square and hour had 5 aircraft)
 
 by signal: windows, controls
@@ -95,7 +96,12 @@ control +14 4 CCC-26-01 2026-03-29T23:30Z 2026-03-30T01:00Z aircraft=0 most=0 gp
 window +0 5 DDD-26-03 2026-03-30T05:00Z 2026-03-30T06:00Z aircraft=0 most=0 gps-lost=0 gps-low=0 untestable:day-thin,2026-03-30
 """
 
-assert score.passes(70, 100, 4, 100) and not score.passes(69, 100, 4, 100) and not score.passes(70, 100, 5, 100)
+assert score.passes(12, 100, 4, 100) == (True, True)     # exactly 3 times
+assert score.passes(11, 100, 4, 100) == (True, False)
+assert score.passes(15, 100, 5, 100) == (False, True)    # exactly 5% is too many
+assert score.passes(6, 50, 8, 200) == (True, True)       # rates, not counts: 12% against 4%
+assert score.passes(1, 100, 0, 100) == (True, True)      # no control flagged
+assert score.passes(0, 100, 0, 100) == (True, False)     # nothing flagged at all
 assert abs(score.distance(33.9425, -118.4081, 40.6398, -73.7789) - 2145) < 10   # Los Angeles to New York, JFK
 
 with tempfile.TemporaryDirectory() as tmp:
@@ -113,6 +119,13 @@ with tempfile.TemporaryDirectory() as tmp:
             if g != e:
                 print("got     ", g, "\nexpected", e)
         sys.exit("FAILED")
+
+    # The same days without their two flagged controls: one window flagged, no control, so a pass.
+    for day in ("2026-03-23", "2026-03-29"):
+        pack(out, day, DAYS[day][0], "")
+    got = subprocess.run(program + ["2026-03"], capture_output=True, text=True, check=True).stdout
+    assert "mark 1 controls-flagged 0/4 0.0%, under 5% passes: pass\nmark 2 windows-to-controls no control flagged, " in got
+    assert "\nresult PASS\n" in got
 
     # An archive that is not the one health.txt describes stops the score.
     pack(out, "2026-03-08", "", "")
