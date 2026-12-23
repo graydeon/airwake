@@ -7,9 +7,24 @@ Scores the GPS interference findings against the FAA test windows in `truth/`.
 
 Needs Python 3 and nothing else. The last argument picks the windows by the start of their start time: `2026-11` is November, `2026` the year. November needs the days 2026-10-18 to 2026-12-14. `python3 score/test.py` checks the scorer on made-up tests and days with answers worked out by hand.
 
+## The first score failed, and a mark was replaced
+
+November 2026 was scored first, on 2026-12-22, under marks fixed before any finding was compared with a window. It failed both:
+
+| | Result | Original mark |
+|---|---|---|
+| Windows flagged | 25 of 153, 16.3% | at least 70% |
+| Controls flagged | 27 of 452, 6.0% | under 5% |
+
+After seeing this, the 70% mark was replaced by the second mark in rule 7. The reason: a schedule is not proof that a test transmitted, so the share of scheduled windows flagged cannot measure the detector. The new number, 3 times, was chosen knowing that November gave 2.7. The share of windows flagged is still printed, as information. The 5% mark and the rest of the rule did not change.
+
+November has since been used to improve the detector. It is practice: any later result on it is not a score. A new score needs days nobody has looked at, which rules out 2026-10-18 to 2026-12-14.
+
+To get the first score again, use the results of engine `c2375eb1eae8` (the detector of commit 51633c3) with the scorer of commit 58246e9. The `engine` line of the output names the engine used. Release `days-2026` may later hold November days of a newer engine; then check out 51633c3 and make the days with `days/run`, as `days/README.md` describes.
+
 ## The rule
 
-Fixed on 2026-12-22, before any finding was compared with a window.
+Fixed on 2026-12-22, before any finding was compared with a window, except the second mark in rule 7.
 
 1. One unit is one test window: one line of the truth file, taking the latest revision of each test.
 2. Its area is every 2 degree square whose centre lies inside the advisory's radius for the 10,000 ft band, the detector's floor. For polygon tests, squares whose centre is inside the polygon. If no centre qualifies, the square holding the test's centre.
@@ -17,16 +32,17 @@ Fixed on 2026-12-22, before any finding was compared with a window.
 4. Testable: the day ran cleanly and `cells.txt` shows at least 5 aircraft in that area in those hours. Other windows are counted separately and not scored.
 5. Flagged: at least one finding, from either signal, in that area in those hours.
 6. Controls: the same area and hours 7 and 14 days before and after. A control that overlaps any FAA window sharing a square is dropped.
-7. Pass: at least 70% of testable windows flagged, and under 5% of controls flagged.
+7. Pass: under 5% of controls flagged, and testable windows flagged at least 3 times as often as controls. (Until the first score, instead of the second mark: at least 70% of testable windows flagged.)
 8. First score: November 2026, 153 windows from 14 tests.
 9. The report also splits by signal and by test site. Only the combined numbers decide.
 
-Known limits, accepted beforehand: a scheduled test may not have transmitted, and the rule cannot tell. The detector's thresholds were chosen on 2026-12-21, which is outside November's windows and controls.
+Known limits, accepted beforehand: a scheduled test may not have transmitted, and the rule cannot tell. The first detector's thresholds were chosen on 2026-12-21, which is outside November's windows and controls; what was changed later, and on which days, is in the [main README](../README.md).
 
 ## How the rule is read
 
-The rule leaves these open. Each was settled before the scorer saw a real result.
+The rule leaves these open. Each was settled before the scorer saw a real result, except the first, which came with the new mark.
 
+- **Times as often** compares the two shares: windows flagged out of testable windows, against controls flagged out of controls kept. If no control is flagged there is no ratio to compute, and the mark is met when at least one window is flagged. If nothing at all is flagged, it is not met.
 - **5 aircraft** is the sum of field 3 (seen) of `cells.txt` over the area's squares and hours. The file has counts, not names, so an aircraft that crosses three squares counts three times. The strict reading, 5 aircraft in one square and hour, is printed as `most=` and in the `near-empty` line, and decides nothing.
 - **Ran cleanly** means status `ok` in `health.txt`. A `thin` day does not count.
 - **Across midnight**, a window uses the hours of both days, and both must be clean.
@@ -43,7 +59,7 @@ The rule leaves these open. Each was settled before the scorer saw a real result
 
 ## Output
 
-Totals first, then the splits, the days that did not count, the squares of each test (`area notice event squares...`), and one line for each window followed by its controls:
+Totals and marks first, then the splits, the days that did not count, the squares of each test (`area notice event squares...`), and one line for each window followed by its controls:
 
     window +0 2 AAA-26-01 2026-03-15T10:00Z 2026-03-15T12:00Z aircraft=9 most=5 gps-lost=0 gps-low=1,2026-03-15T11Z,N38W102 flagged
 

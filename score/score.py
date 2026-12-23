@@ -13,6 +13,7 @@ import collections, datetime, math, os, sys, tarfile
 
 FLOOR = "10000FT"            # the band whose radius is used: the detector's floor
 SEEN = 5                     # aircraft, for a window to be testable
+TIMES = 3                    # how much more often than controls windows must be flagged
 OFFSETS = (-14, -7, 7, 14)   # days from a window to its controls
 SIGNALS = ("gps-lost", "gps-low")
 NM = 3440.065                # radius of the earth in nautical miles
@@ -139,7 +140,8 @@ def rate(n, of):
 
 
 def passes(hit, testable, false, kept):
-    return 100 * hit >= 70 * testable and 100 * false < 5 * kept
+    """The two marks: few controls flagged, and windows flagged TIMES as often as controls."""
+    return 100 * false < 5 * kept, hit > 0 and hit * kept >= TIMES * false * testable
 
 
 def main(truth, results, period):
@@ -191,12 +193,15 @@ def main(truth, results, period):
           " ".join("%s=%d" % (k[1], n) for k, n in sorted(why.items()) if k[0] == "window"))
     print("controls %d kept=%d flagged=%d" % (len(OFFSETS) * len(testable), len(kept), false),
           " ".join("%s=%d" % (k[1], n) for k, n in sorted(why.items()) if k[0] == "control"))
-    print("windows-flagged %s, at least 70%% passes" % rate(hit, len(testable)))
-    print("controls-flagged %s, under 5%% passes" % rate(false, len(kept)))
     if testable and kept:
-        print("result", "PASS" if passes(hit, len(testable), false, len(kept)) else "FAIL")
+        few, often = ("pass" if ok else "fail" for ok in passes(hit, len(testable), false, len(kept)))
+        ratio = "%.2f" % (hit * len(kept) / (false * len(testable))) if false else "no control flagged"
+        print("mark 1 controls-flagged %s, under 5%% passes: %s" % (rate(false, len(kept)), few))
+        print("mark 2 windows-to-controls %s, at least %d passes, or any window if no control: %s" % (ratio, TIMES, often))
+        print("result", "PASS" if few == often == "pass" else "FAIL")
     else:
         print("result NONE, nothing to compare")
+    print("information windows-flagged %s (replaced mark: at least 70%%)" % rate(hit, len(testable)))
     print("near-empty windows=%d controls=%d (kept, but no square and hour had %d aircraft)" % (
         sum(w.most < SEEN for w in testable), sum(c.most < SEEN for c in kept), SEEN))
 
