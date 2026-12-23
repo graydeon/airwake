@@ -7,6 +7,19 @@ Scores the GPS interference findings against the FAA test windows in `truth/`.
 
 Needs Python 3 and nothing else. The last argument picks the windows by the start of their start time: `2026-11` is November, `2026` the year. November needs the days 2026-10-18 to 2026-12-14. `python3 score/test.py` checks the scorer on made-up tests and days with answers worked out by hand.
 
+## Scores so far
+
+| Period | Engine | Windows flagged | Controls flagged | Result | Output |
+|---|---|---|---|---|---|
+| November 2026 | `c2375eb1eae8` | 25 of 153, 16.3% | 27 of 452, 6.0% | fail, original marks | [results/2026-11.txt](results/2026-11.txt) |
+| September 2026 | `d09a6901d8cc` | 19 of 160, 11.9% | 3 of 393, 0.8% | pass, marks as replaced | [results/2026-09.txt](results/2026-09.txt) |
+
+September was scored once, on 2026-12-22, on days nobody had opened (2026-08-18 to 2026-10-14), with the detector and scorer of commit 15bab96 fixed beforehand. Windows were flagged 15.6 times as often as controls.
+
+What the pass shows: a flag is rarely a false alarm. What it does not show: that most tests are caught. September would have failed the original 70% mark, as November did. The 19 flagged windows come from 6 of 27 tests, 12 of them from two tests (CHLKCA and PMSRCA), and 4 rest on a single finding. Whether the quiet tests transmitted is unknown.
+
+Those days have now been seen, so neither period can be scored again.
+
 ## The first score failed, and a mark was replaced
 
 November 2026 was scored first, on 2026-12-22, under marks fixed before any finding was compared with a window. It failed both:

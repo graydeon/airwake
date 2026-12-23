@@ -2,7 +2,7 @@
 
 airwake reads the open history of aircraft flights and publishes a record of what it finds: GPS interference first, other patterns later. Each finding is one line that anyone can check against the public archive with the same tool. It is built to be driven by agents through its command line.
 
-Built so far: a reader that streams one archive day, and the first detector, GPS interference. Its first version failed its first score, against scheduled FAA GPS tests. The present version has not been scored on days it was not tuned on, so read its findings as candidates.
+Built so far: a reader that streams one archive day, and the first detector, GPS interference. Its first version failed its first score, against scheduled FAA GPS tests. One of the two marks was then replaced, and the present version passed them on days it was not tuned on: it rarely flags a place and hour without a test, but it flagged only 19 of 160 scheduled test windows. Read its findings as candidates. Both scores are in [score/](score/README.md).
 
 ## Read a day
 
@@ -78,6 +78,8 @@ Both use only points at 10,000 ft and above, except that a good `nic` counts at 
 A third signal, false positions, needs the archive's `mlatonly` series and is not built. It would be one more `Signal` in `internal/gps`.
 
 The thresholds were chosen on one day, 2026-12-21, before any comparison with the FAA test windows in `truth/`. The hard-turn rule came later. The first score, on November 2026, flagged 25 of 153 test windows, where 70% was needed, and 27 of 452 control periods, where under 5% was allowed. Nearly all of those control flags were military aircraft turning hard. The rule was then chosen on 2026-10-18 to 2026-12-14, so those days are practice and cannot be used for a score again. On them it leaves 21 windows and 6 controls flagged.
+
+The second score, on September 2026 (days 2026-08-18 to 2026-10-14, not opened before), passed the marks as replaced: 3 of 393 controls flagged, and 19 of 160 windows, 15.6 times as often. It would have failed the original 70% mark. The 19 windows come from 6 of 27 tests.
 
 Squares and hours flagged on 2026-12-21:
 
