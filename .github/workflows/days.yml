@@ -1,0 +1,124 @@
+# Run the engine over a range of archive days, one job per day. See days/README.md.
+name: days
+run-name: days ${{ inputs.from || 'self-test' }} ${{ inputs.to }}
+on:
+  workflow_dispatch:
+    inputs:
+      from: {description: "First day, YYYY-MM-DD", required: true}
+      to: {description: "Last day, same year", required: true}
+  # A branch that changes this machinery tests it: three days, the middle one with a broken URL.
+  push:
+    branches-ignore: [main]
+    paths: ["days/**", ".github/workflows/days.yml"]
+permissions:
+  contents: read
+# One run at a time, since each run updates the same health.txt.
+concurrency: {group: days, cancel-in-progress: false}
+defaults:
+  run: {shell: bash}
+env:
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      FROM: ${{ inputs.from || '2026-12-19' }}
+      TO: ${{ inputs.to || '2026-12-21' }}
+      BROKEN: ${{ github.event_name == 'push' && '2026-12-20' || '' }}
+    outputs:
+      days: ${{ steps.plan.outputs.days }}
+      release: ${{ steps.plan.outputs.release }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: plan
+        run: |
+          [[ $FROM =~ ^20[0-9]{2}-[0-9]{2}-[0-9]{2}$ && ${FROM:0:4} == "${TO:0:4}" ]] || { echo "give two YYYY-MM-DD days of one year"; exit 1; }
+          release=days-${FROM:0:4}
+          case "$(days/engine id)" in stub*) release=days-test ;; esac
+          [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] || release=days-test
+          mkdir plan
+          days/pick "${FROM:0:4}" > plan/pick.txt
+          # Fails if GitHub cannot be asked, so an outage never looks like an empty record.
+          url=$(REL=$release gh api --paginate "repos/$GH_REPO/releases?per_page=100" \
+            --jq '.[] | select(.tag_name == env.REL) | .assets[] | select(.name == "health.txt") | .url')
+          : > plan/old.txt
+          [ -z "$url" ] || gh api -H 'Accept: application/octet-stream' "$url" > plan/old.txt
+          days/plan "$FROM" "$TO" plan/pick.txt plan/old.txt > plan/planned.txt
+          [ -z "$BROKEN" ] || sed -i "/^$BROKEN /s/\.tar/.broken&/" plan/planned.txt
+          n=$(wc -l < plan/planned.txt)
+          echo "$n days to run"
+          [ "$n" -le 256 ] || { echo "GitHub allows 256 jobs in one matrix; use a shorter range"; exit 1; }
+          echo "release=$release" >> "$GITHUB_OUTPUT"
+          echo "days=$(jq -Rnc '[inputs | {day: .[:10], line: .}]' plan/planned.txt)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v7
+        with: {name: plan, path: plan, retention-days: 7}
+
+  day:
+    name: ${{ matrix.day }}
+    needs: plan
+    if: needs.plan.outputs.days != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # In the self-test one day must fail; the collect job checks that it did.
+    continue-on-error: ${{ github.event_name == 'push' }}
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.days) }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Run the day
+        env:
+          LINE: ${{ matrix.line }}
+        run: time days/run out <<< "$LINE"
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with: {name: "day-${{ matrix.day }}", path: out, retention-days: 7}
+
+  collect:
+    needs: [plan, day]
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    env:
+      RELEASE: ${{ needs.plan.outputs.release }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: {name: plan, path: plan}
+      - if: needs.plan.outputs.days != '[]'
+        uses: actions/download-artifact@v8
+        with: {pattern: "day-*", path: new, merge-multiple: true}
+      - name: Health
+        run: |
+          mkdir -p new
+          days/health plan/pick.txt plan/old.txt plan/planned.txt new > health.txt
+          { echo '```'
+            cut -d' ' -f2 health.txt | sort | uniq -c
+            echo
+            grep -v ' notrun ' health.txt | cut -c1-200 || true
+            echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Publish
+        run: |
+          shopt -s nullglob
+          results=(new/*.tar.gz)
+          if [ ${#results[@]} = 0 ] && cmp -s health.txt plan/old.txt; then echo "nothing changed"; exit 0; fi
+          tags=$(gh api --paginate "repos/$GH_REPO/releases?per_page=100" --jq '.[].tag_name')
+          grep -qx "$RELEASE" <<< "$tags" ||
+            gh release create "$RELEASE" --latest=false --title "$RELEASE" \
+              --notes "One result file per archive day, and health.txt with a line for every day. Derived from adsb.lol globe_history, Open Database License 1.0."
+          # Results first: health.txt must never claim a day that is not there.
+          [ ${#results[@]} = 0 ] || gh release upload "$RELEASE" --clobber "${results[@]}"
+          gh release upload "$RELEASE" --clobber health.txt
+      - name: Self-test
+        if: github.event_name == 'push'
+        run: |
+          grep -E '^2026-12-19 (ok|thin) ' health.txt
+          grep -E '^2026-12-20 failed .* download-failed ' health.txt
+          grep -E '^2026-12-21 (ok|thin) ' health.txt

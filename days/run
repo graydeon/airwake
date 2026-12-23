@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# Stream one day through the engine. Reads one line of days/pick on stdin.
+#   days/pick 2026 | grep ^2026-12-21 | days/run OUT
+# Writes OUT/DAY.line (what happened, always) and OUT/DAY.tar.gz (the results, only if all went well).
+# The archive itself is never written to disk.
+set -euo pipefail
+here=$(cd "$(dirname "$0")" && pwd)
+mkdir -p "${1:?usage: days/run OUT < line}"; out=$(cd "$1" && pwd)
+read -r DAY series bytes urls; export DAY
+[ "$series" != none ] || { echo "$DAY has nothing to read: $urls" >&2; exit 1; }
+id=$("$here/engine" id)
+tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
+mkdir "$tmp/$DAY"
+
+# --fail-early: without it curl reports only the last file's result, and a missing first part passes.
+# No retry once bytes have flowed: the pipe cannot be rewound. The byte count below catches the rest.
+# The cat takes whatever the engine leaves unread, so curl is not cut off by a closed pipe.
+set +e
+# shellcheck disable=SC2086
+curl -sSfL --fail-early --retry 3 --connect-timeout 30 --speed-limit 1000 --speed-time 60 \
+    -w '%{stderr}got %{size_download}\n' $urls 2> "$tmp/curl" \
+  | (cd "$tmp/$DAY" && "$here/engine" run && cat > /dev/null) > "$tmp/line"
+rc=("${PIPESTATUS[@]}")
+set -e
+cat "$tmp/curl" >&2
+got=$(awk '$1 == "got" {n += $2} END {printf "%.0f", n}' "$tmp/curl")
+line=$(cat "$tmp/line")
+
+why=
+if   [ "${rc[0]}" != 0 ]; then why="download-failed curl=${rc[0]} got=$got"
+elif [ "$got" != "$bytes" ]; then why="wrong-size got=$got"
+elif [ "${rc[1]}" != 0 ]; then why="engine-failed exit=${rc[1]}"
+elif ! [[ $line =~ ^$DAY\ aircraft=[1-9][0-9]*\ points=[0-9]+(\ .*)?$ ]]; then why="engine-line-wrong"
+fi
+if [ -n "$why" ]; then
+  echo "engine said: $line" >&2
+  echo "$DAY failed $series $bytes $id $why" | tee "$out/$DAY.line"
+  exit 1
+fi
+cp "$tmp/line" "$tmp/$DAY/health.txt"
+# Same input and engine give the same bytes.
+tar -C "$tmp" --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner --mode=u=rwX,go=rX -cf - "$DAY" | gzip -n > "$out/$DAY.tar.gz"
+echo "$DAY ok $series $bytes $id ${line#* }" | tee "$out/$DAY.line"

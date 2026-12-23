@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# Print one line for every day of the year so far, so no day can go missing quietly:
+#   DAY STATUS series bytes engine counts-or-reason
+#   ok         read in full
+#   thin       read in full, but under 70% of a usual day: do not read it as a quiet day
+#   failed     tried, no result
+#   notrun     in the archive, not tried yet
+#   noarchive  the archive has no usable release for it
+# "Usual" is the median of the days within 15 either side, for file size, aircraft and points.
+# Usage: days/health PICK OLD PLANNED NEWDIR
+#   OLD is the last health.txt, PLANNED what days/plan printed, NEWDIR holds the DAY.line files.
+set -euo pipefail
+new=$(mktemp); trap 'rm -f "$new"' EXIT
+find "$4" -name '*.line' -exec cat {} + > "$new"
+awk '
+  function count(line, name) { return match(line, " " name "=[0-9]+") ? substr(line, RSTART + length(name) + 2, RLENGTH - length(name) - 2) + 0 : 0 }
+  function low(v, i,    j, k, m, x, s) {   # is v[i] under 70% of the median around it?
+    m = 0
+    for (j = i - 15; j <= i + 15; j++) if (v[j] > 0) {
+      x = v[j]; for (k = m++; k > 0 && s[k-1] > x; k--) s[k] = s[k-1]; s[k] = x
+    }
+    return m > 0 && v[i] < 0.7 * s[int(m / 2)]
+  }
+  FILENAME == ARGV[1] { day[++n] = $1; series[n] = $2; size[n] = $3; why[n] = $4; next }
+  FILENAME == ARGV[2] { if ($2 != "notrun" && $2 != "noarchive") last[$1] = $0; next }
+  FILENAME == ARGV[3] { last[$1] = $1 " failed " $2 " " $3 " - no-result-from-job"; next }
+  { last[$1] = $0 }
+  END {
+    for (i = 1; i <= n; i++) if (split(last[day[i]], f, " ") && f[2] != "failed") {
+      good[i] = 1; size[i] = f[4]; air[i] = count(last[day[i]], "aircraft"); pts[i] = count(last[day[i]], "points")
+    }
+    for (i = 1; i <= n; i++) {
+      if (good[i]) {
+        thin = low(size, i) || low(air, i) || low(pts, i)
+        sub(/ (ok|thin) /, thin ? " thin " : " ok ", last[day[i]])
+      }
+      if (day[i] in last && last[day[i]] != "") print last[day[i]]
+      else if (series[i] == "none") print day[i], "noarchive - 0 -", why[i]
+      else print day[i], "notrun", series[i], size[i], "-"
+    }
+  }
+' "$1" "$2" "$3" "$new"

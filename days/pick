@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# List every archive day of a year and the files to read for it, one line per day:
+#   date  series  bytes  url [url ...]        read the urls in order, they are one tar
+#   date  none    0      reason               no usable prod or staging release
+# Usage: days/pick YEAR      What was passed over, and why, goes to stderr.
+set -euo pipefail
+year=${1:?usage: days/pick YEAR}
+tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
+
+# A day can sit in the next year's repository (2025-12-31 does), so read both.
+for y in "$year" $((year + 1)); do
+  if ! gh api --paginate "repos/adsblol/globe_history_$y/releases?per_page=100" \
+      --jq '.[] | {tag: .tag_name, assets: [.assets[] | {name, size, state, url: .browser_download_url}]}' \
+      > "$tmp/$y" 2> "$tmp/err"; then
+    # Next year's repository may not exist yet. Any other error is fatal.
+    if [ "$y" != "$year" ] && grep -q 'HTTP 404' "$tmp/err"; then : > "$tmp/$y"; continue; fi
+    cat "$tmp/err" >&2; exit 1
+  fi
+done
+
+cat "$tmp/$year" "$tmp/$((year + 1))" | jq -nr --arg year "$year" '
+  # A release is one .tar, or parts .tar.aa .ab ... of exactly 2 GB with a shorter last one.
+  # A few releases hold both forms, which are two different tars, so never add them up.
+  2000000000 as $part
+  | def problem:
+      if length == 0 then "no files"
+      elif any(.[]; .state != "uploaded") then "upload not finished"
+      elif .[0].name | endswith(".tar") then null
+      elif [.[].name[-2:]] != ["aa","ab","ac","ad","ae","af"][:length] then "a part is missing"
+      elif any(.[:-1][]; .size != $part) then "a part is short"
+      elif .[-1].size >= $part then "last part is full size, so the rest is missing"
+      else null end;
+  [ inputs
+    | (.tag | capture("^v(?<y>[0-9]{4})\\.(?<m>[0-9]{2})\\.(?<d>[0-9]{2})-planes-readsb-(?<series>(prod|staging)-[0-9]+)$")) as $t
+    | select($t.y == $year)
+    | (.assets | sort_by(.name) | group_by(.name | endswith(".tar")) | if length == 0 then [[]] else . end)[]
+    | {day: "\($t.y)-\($t.m)-\($t.d)", series: $t.series, bytes: (map(.size) | add // 0),
+       urls: map(.url), problem: problem}
+  ] | group_by(.day) | map({key: .[0].day, value: .}) | from_entries as $days
+  | range("\($year)-01-01T00:00:00Z" | fromdate;
+          [("\($year | tonumber + 1)-01-01T00:00:00Z" | fromdate), (now / 86400 | floor * 86400)] | min;
+          86400)
+  | (todate[:10]) as $day
+  | ($days[$day] // []) as $all
+  | ($all[] | select(.problem) | "\($day) \(.series) passed over: \(.problem)\n" | stderr | empty),
+    ([$all[] | select(.problem | not)]
+     | (map(select(.series | startswith("prod"))) | max_by(.bytes)) as $prod
+     | max_by(.bytes) as $big
+     # The archive says prod or staging, whichever is complete. Most days they are within 1%.
+     # Stay on prod unless staging is clearly bigger, so the series does not flip on noise.
+     | (if $prod and $prod.bytes >= 0.95 * $big.bytes then $prod else $big end)
+     | if . then "\($day) \(.series) \(.bytes) \(.urls | join(" "))"
+       elif $all == [] then "\($day) none 0 no-prod-or-staging-release"
+       else "\($day) none 0 no-complete-release" end)
+'
