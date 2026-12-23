@@ -3,9 +3,8 @@ name: truth
 
 on:
   workflow_dispatch:
-  # Daily run, off until Gray turns it on: remove the two comment marks below.
-  # schedule:
-  #   - cron: "17 9 * * *"
+  schedule:
+    - cron: "17 9 * * *"
 
 permissions:
   contents: write

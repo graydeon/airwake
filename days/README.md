@@ -4,6 +4,10 @@ Runs the engine over the adsb.lol archive on GitHub runners, one job per day. A 
 
 The engine is `airwake day`, described in the [main README](../README.md). `days/engine` is the only file here that knows that command.
 
+## Every day
+
+The workflow runs itself daily over the last 14 days. Only days that are new, failed or changed in the archive run, so most days it does one. adsb.lol publishes a day up to a few days late; until then its line says `notrun` or `noarchive`.
+
 ## Run a range
 
 Actions tab, "days", "Run workflow", or:

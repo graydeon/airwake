@@ -1,11 +1,17 @@
 # Run the engine over a range of archive days, one job per day. See days/README.md.
 name: days
-run-name: days ${{ inputs.from || 'self-test' }} ${{ inputs.to }}
+run-name: days ${{ inputs.from || (github.event_name == 'schedule' && 'daily') || 'self-test' }} ${{ inputs.to }}
 on:
   workflow_dispatch:
     inputs:
       from: {description: "First day, YYYY-MM-DD", required: true}
       to: {description: "Last day, same year", required: true}
+  # Every day: the last 14 days, of which only new or failed ones run. The archive
+  # publishes a day up to a few days late. The second time catches up on last
+  # December during January, since one run stays inside one year.
+  schedule:
+    - cron: "23 11 * * *"
+    - cron: "23 15 * 1 *"
   # A branch that changes this machinery tests it: three days, the middle one with a broken URL.
   push:
     branches-ignore: [main]
@@ -28,6 +34,7 @@ jobs:
       FROM: ${{ inputs.from || '2026-12-19' }}
       TO: ${{ inputs.to || '2026-12-21' }}
       BROKEN: ${{ github.event_name == 'push' && '2026-12-20' || '' }}
+      CRON: ${{ github.event.schedule }}
     outputs:
       days: ${{ steps.plan.outputs.days }}
       release: ${{ steps.plan.outputs.release }}
@@ -35,9 +42,16 @@ jobs:
       - uses: actions/checkout@v7
       - id: plan
         run: |
+          if [ "$GITHUB_EVENT_NAME" = schedule ]; then
+            TO=$(date -u -d yesterday +%F)
+            [ "$CRON" != "23 15 * 1 *" ] || TO=$(( $(date -u +%Y) - 1 ))-12-31
+            FROM=$(date -u -d "$TO -13 days" +%F)
+            [ "${FROM:0:4}" = "${TO:0:4}" ] || FROM=${TO:0:4}-01-01
+            echo "$FROM to $TO"
+          fi
           [[ $FROM =~ ^20[0-9]{2}-[0-9]{2}-[0-9]{2}$ && ${FROM:0:4} == "${TO:0:4}" ]] || { echo "give two YYYY-MM-DD days of one year"; exit 1; }
           release=days-${FROM:0:4}
-          [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] || release=days-test
+          [ "$GITHUB_EVENT_NAME" != push ] || release=days-test
           mkdir plan
           days/pick "${FROM:0:4}" > plan/pick.txt
           # Fails if GitHub cannot be asked, so an outage never looks like an empty record.

@@ -73,7 +73,7 @@ Of the 1,651 windows, 176 have no radius of 50 nautical miles or more, so few ai
     python3 parse.py counts
     python3 raw.py pack       # archive what fetch.py saved
 
-`fetch.py` stops if the site refuses it. Notices that have not expired are fetched again each run, and a changed copy is saved beside the first with the time in its name; lines come from the newest copy. `.github/workflows/truth.yml` does all of this. Its daily schedule is commented out.
+`fetch.py` stops if the site refuses it. Notices that have not expired are fetched again each run, and a changed copy is saved beside the first with the time in its name; lines come from the newest copy. `.github/workflows/truth.yml` does all of this. It runs daily.
 
 ## Source and terms
 
