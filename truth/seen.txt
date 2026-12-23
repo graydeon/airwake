@@ -1,0 +1,677 @@
+14700	2025-10-24	2025-11-24	VIP Movement Notification - Anchorage, AK
+14701	2025-10-27	2025-11-03	VIP Movement Notification - Palm Beach, FL
+14702	2025-10-27	2025-11-08	GPS Interference Testing at White Sands Missile Range Oct 30 to Nov 07
+14703	2025-10-27	2025-11-08	GPS Interference Testing at White Sands Missile Range OCT 30 to NOV 07
+14704	2025-10-27	2025-12-27	FlySafe Topic of the Month - Human Performance — Understanding Your Capabilities and Limitations
+14705	2025-10-28	2026-02-28	USHST Monthly Safety Report for October 2025
+14706	2025-10-28	2025-11-10	GPS Interference Testing off the coast of SC OCT 31 to NOV 09
+14707	2025-10-29	2025-11-04	GPS Interference Testing at Southern California Tactical Training Range CA, 01 - 03 NOV
+14708	2025-10-30	2025-11-17	GPS Interference Testing at Schofield Barracks, HI 04 - 16 NOV
+14709	2025-10-30	2025-11-06	GPS Interference Testing at Naval Submarine Base Kings Bay, GA 04 - 05 NOV
+14710	2025-10-31	2025-11-07	GPS Interference Testing at White Sands Missile Range 05 - 06 NOV
+14711	2025-10-31	2025-11-15	GPS Interference Testing at Naval Aviation Warfighting Development Center, NV 05 - 14 NOV
+14712	2025-10-31	2025-12-06	VIP Movement Notification – Miami, FL
+14713	2025-11-03	2025-11-10	VIP Movement Notification - Palm Beach, FL
+14714	2025-11-04	2025-11-30	November Topic of the Month
+14715	2025-11-05	2025-11-16	GPS Interference Testing at Mossy Head, FL 10 - 15 Nov
+14716	2025-11-07	2025-11-10	VIP Movement Notification - Landover, MD
+14717	2025-11-10	2025-11-21	GPS Interference Testing at Fort Benning, GA 13 - 20 NOV
+14718	2025-11-10	2025-11-18	GPS Interference Testing at Sothern California Tactical Training Range, 14 - 17 NOV
+14719	2025-11-10	2025-11-20	GPS Interference Testing at Fort Campbell, KY 13 - 19 NOV
+14720	2025-11-10	2025-11-17	VIP Notice - Palm Beach, FL
+14721	2025-11-10	2025-12-11	VIP Movement Notification - Walland, TN
+14722	2025-11-13	2025-11-30	General Aviation Awards
+14723	2025-11-12	2025-11-21	GPS Interference Testing at Marine Corps Air Station, AZ 17-20 NOV
+14724	2025-11-13	2025-12-31	Kansas City FSDO FY26 1st Quarter Information Letter
+14725	2025-11-13	2025-11-21	GPS Interference Testing at Nine Mile Training Center, TX 18 - 20 NOV
+14726	2025-11-18	2026-01-15	High-Density, Military Student Training Between PNS and MOB
+14727	2025-11-18	2025-11-26	Asheville (KAVL) Runway Closure
+14728	2025-11-19	2026-12-20	TSA Flight Training Security Program Update for All Flight Training Providers
+14730	2025-11-19	2025-11-26	Asheville (KAVL) Overnight Power Outage – Beacon, Windcone, and ASOS Impacts
+14731	2025-11-20	2025-12-01	VIP Movement Notification – Lexington, KY
+14732	2025-11-26	2025-11-27	MERIDEN IMC Club Monthly Meeting at KMMK - CANCELLED
+14733	2025-11-21	2025-12-01	VIP Notice - Palm Beach, FL
+14734	2025-11-21	2025-11-27	VIP Movement Notification – Ft Cambell, KY
+14735	2025-11-26	2025-12-06	GPS Interference Testing at Yuma Proving Ground, AZ 02-05 Dec
+14736	2025-11-26	2025-12-04	GPS Interference Testing at Fort Riley 03 - 09 Dec
+14737	2025-11-26	2025-12-13	GPS Interference Testing at Jacksonville, NC 01 - 12 Dec
+14738	2025-12-01	2026-01-30	Upcoming 2026 Michigan Aviation Safety Forum
+14739	2025-12-10	2026-12-30	2025 SC Certificated Flight Instructor of the Year - District Honoree
+14740	2025-12-10	2026-12-30	2025 SC FAASTeam Representative of the Year - District Honoree
+14741	2025-12-10	2026-12-30	2025 SC DPE of the Year
+14743	2025-12-10	2026-12-30	2025 SC FAASTeam Representatives - Outstanding Community Support
+14745	2025-12-03	2025-12-10	GPS Interference Testing at Peterson Space Force Base, CO  08 - 09 DEC
+14746	2025-12-04	2025-12-14	GPS Interference Testing at Electronic Proving Ground, AZ 09 - 13 DEC
+14747	2025-12-04	2025-12-17	GPS Interference Testing at White Sands Missile Range, NM 09 - 16 DEC
+14749	2025-12-05	2025-12-10	GPS Interference Testing off the coast of South Carolina 10 DEC
+14750	2025-12-05	2025-12-13	Asheville Regional Airport (KAVL) Planned Power Outages
+14751	2025-12-08	2026-01-08	Modernization of Special Airworthiness Certification (MOSAIC) Fact Sheet
+14752	2025-12-08	2026-03-08	USHST Monthly Safety Report for November 2026
+14753	2025-12-10	2025-12-14	VIP Movement Notification – Baltimore, MD
+14755	2026-01-05	2025-12-17	VIP Movement Notification – Allentown, PA
+14756	2025-12-11	2025-12-19	GPS Interference Testing at Schofield Barracks, HI 16 - 18 DEC
+14757	2025-12-12	2025-12-15	VIP Movement Notification - Thurmont, MD
+14758	2025-12-12	2025-12-20	VIP Movement Notification - Rocky Mount, NC
+14759	2025-12-15	2025-12-22	VIP Movement Notification – Phoenix, AZ
+14760	2025-12-15	2026-01-05	VIP Movement Notification - Palm Beach, FL
+14761	2026-01-05	2025-12-24	VIP Movement Notification - San Diego, CA
+14762	2026-01-05	2025-12-18	VIP Movement Notification – Dover, DE
+14763	2026-01-05	2025-12-28	VIP Movement Notification – Bozeman, MT
+14764	2025-12-22	2026-01-05	Initial VIP Movement Notification - Cincinnati, OH
+14765	2025-12-24	2025-12-30	VIP Movement Notification – San Diego, CA
+14768	2026-01-05	2026-01-21	GPS Interference Testing at Andersen AFB 08 -20 JAN
+14769	2026-01-05	2026-01-12	VIP Movement Notification - Palm Beach, FL
+14770	2026-01-05	2026-01-14	GPS Interference Testing at White Sands Missile 08 - 13 Jan Range
+14771	2026-01-06	2026-05-06	USHST Monthly Safety Report for December 2025
+14772	2026-01-06	2026-02-06	2025 SC Aviation Maintenance Technician of the Year - District Honoree
+14773	2026-01-06	2026-02-06	2025 SC Designated Mechanic Examiner of the Year- District Honoree
+14774	2026-01-06	2026-01-15	GPS Interference Testing at Camp Lejeune, NC 07 - 14 JAN
+14775	2026-01-07	2026-01-17	GPS Interference Testing at Fort Stockton, TX 12 - 16 JAN
+14776	2026-01-07	2026-02-09	FLIGHT ADVISORY - SUPER BOWL LX - Levi’s Stadium in Santa Clara, California
+14777	2026-01-08	2026-03-06	San Antonio Int’l Aprt Runway Closure
+14778	2026-01-09	2026-01-14	VIP Movement Notification - Detroit, MI
+14779	2026-01-12	2026-01-18	GPS Interference Testing at Fort Polk, LA 15 -17 JAN
+14780	2026-01-12	2026-01-31	GPS Interference Testing at Yuma Proving Ground 15 - 30 JAN
+14781	2026-01-12	2026-01-20	VIP Movement Notification – Palm Beach, FL
+14782	2026-01-12	2026-01-20	VIP Movement Notification – Miami, FL
+14783	2026-01-12	2026-02-12	Get to Know the GAJSC in the New Issue of FAA Safety Briefing Magazine
+14784	2026-01-12	2026-01-20	VIP Movement Notification - Thurmont, MD
+14785	2026-01-13	2027-02-13	Recall of Orion Skyblazer II Red XLT Aerial Signals
+14786	2026-01-15	2026-02-14	Super Bowl LX: What General Aviation Pilots Need to Know - Correct Link
+14787	2026-01-14	2026-01-23	GPS Interference Testing at Frink, CA 19 - 22 JAN
+14788	2026-01-14	2026-01-25	GPS Interference Testing at Schofield Barracks, HI 19 - 24 JAN
+14789	2026-01-16	2026-01-22	GPS Interference Testing at China Lake, CA 21 - 25 JAN
+14790	2026-01-16	2026-01-23	VIP Movement Notification – Toledo, OH
+14791	2026-01-19	2026-01-23	VIP Movement Notification – Minneapolis, MN
+14792	2026-01-26	2026-03-05	BALD EAGLE SURVEY FLIGHTS IN SC
+14793	2026-01-20	2026-01-29	VIP Movement Notification - Naples, FL
+14794	2026-01-20	2026-01-31	GPS Interference Testing at FT Carson, CO 22 - 30 JAN
+14795	2026-01-20	2026-02-20	Helicopter Safety Seminar in Honolulu, Jan. 27 (Lunch Included)
+14796	2026-01-21	2026-01-28	GPS Interference Testing at San Clemente Island, CA 24 - 27 JAN
+14797	2026-01-21	2026-01-29	GPS Interference Testing at Ft Campbell, KY 25 - 28 JAN
+14798	2026-01-21	2026-01-30	GPS Interference Testing at Camp Grayling, MI 26 - 29 JAN
+14799	2026-01-22	2026-02-01	GPS Interference Testing at Eldorado, TX 27 - 31 JAN
+14800	2026-01-22	2026-01-31	GPS Interference Testing at Fort Bragg, NC 27 - 30 JAN
+14801	2026-01-22	2026-02-03	GPS Interference Testing at Point Mugu, CA 27 JAN - 02 FEB
+14802	2026-01-22	2026-01-28	VIP Movement Notification - Des Moines, IA
+14803	2026-01-24	2026-01-29	VIP Notice - Miami, Florida
+14804	2026-01-26	2026-07-26	USHST Monthly Safety Report for January 2026
+14805	2026-01-27	2026-02-02	VIP Notice - Palm Beach, Florida
+14806	2026-01-28	2026-02-07	GPS Interference Testing at Fort Stewart, GA 06 - 06 FEB
+14807	2026-01-28	2026-02-28	GPS Interference Testing at Fort Hood, TX 02 - 27 FEB
+14808	2026-01-28	2026-02-07	GPS Interference Testing at Dahlgren, VA  02- 06 FEB
+14809	2026-02-02	2026-02-09	VIP Movement Notification – Palm Beach, FL
+14810	2026-02-03	2026-02-14	Super Bowl LX: What General Aviation Pilots Need to Know
+14811	2026-02-04	2026-02-22	GPS Interference Testing off the coast of SC 07 - 21 FEB
+14812	2026-02-04	2026-02-19	FLIGHT ADVISORY  National Special Security Event  2026 State of the Union Address  Washington, D.C.
+14813	2026-02-05	2026-02-09	Super Bowl LX: What General Aviation Pilots Need to Know
+14814	2026-02-05	2026-02-09	FAA and FBI Announce Strict ‘No Drone Zones’ for Super Bowl LX
+14815	2026-02-06	2026-02-09	Super Bowl LX: What General Aviation Pilots Need to Know
+14816	2026-02-06	2026-02-09	FAA and FBI Announce Strict ‘No Drone Zones’ for Super Bowl LX
+14817	2026-02-06	2026-02-14	GPS Interference Testing at Fort Stewart, GA 09 - 13 FEB
+14818	2026-02-06	2026-02-14	GPS Interference Testing at Nevada Test and Training Range, NV 11 - 13 FEB
+14819	2026-02-06	2026-02-14	VIP Notice - Ft. Bragg, NC
+14820	2026-02-09	2026-02-28	GPS Interference Testing at Yuma Proving Ground, AZ 12 - 27 FEB
+14821	2026-02-09	2026-02-17	VIP Movement Notification - Palm Beach, FL
+14822	2026-03-10	2026-03-29	COOPER RIVER BRIDGE RUN - MARCH 2026
+14823	2026-02-11	2026-02-25	GPS Interference Testing at Fort Greely, AK 13 - 24 FEB
+14824	2026-02-11	2026-10-14	USHST Monthly Safety Report for Feb 2026
+14825	2026-02-12	2026-02-21	GPS Interference Testing at Yuma Proving Ground, AZ 17 - 20 FEB
+14826	2026-02-12	2026-02-18	VIP Movement Notification - New York, NY
+14827	2026-02-13	2026-02-20	VIP Movement Notification - Rome, GA
+14828	2026-02-16	2026-03-15	GPS Interference Testing at White Sands Missile Range, NM 19 FEB - 14 MAR
+14829	2026-02-18	2026-02-28	SC LOW COUNTRY & COAST - 20TH FW LARGE FORCE EXERCISE
+14830	2026-02-18	2026-02-21	Asheville (KAVL) Runway Closure
+14831	2026-02-19	2026-03-01	GPS Interference Testing at Schofield Barracks, HI 24 - 28 FEB
+14832	2026-02-19	2026-02-26	GPS Interference Testing at Naval Submarine Base Kings Bay, GA 24 - 25 FEB
+14833	2026-02-19	2026-03-10	GPS Interference Testing at Fort Irwin, CA 14 FEB - 09 MAR
+14834	2026-02-19	2026-03-05	GPS Interference Testing at Fort Polk, LA 24 FEB - 04 MAR
+14836	2026-02-20	2026-02-26	VIP Movement Notification - Mosinee, WI
+14837	2026-02-23	2026-03-02	VIP Movement Notification - Palm Beach, FL
+14838	2026-02-23	2026-02-28	Initial VIP Movement Notification - Corpus Christi, TX
+14839	2026-02-24	2026-06-01	Flying Cloud Airport (KFCM) Will Be Going to Dual Local Control April 1, 2026
+14840	2026-02-24	2026-03-07	GPS Interference Testing at Ft, Greely, AK 27 FEB - 06 MAR
+14841	2026-02-25	2026-03-28	KGED GPS Interference
+14842	2026-02-25	2026-03-25	GPS Interference Testing at Yuma Proving Ground, AZ 02 - 24 MAR
+14843	2026-02-25	2026-03-15	GPS Interference Testing at White Sands Missile Range, NM 28 FEB - 14 MAR
+14844	2026-02-25	2026-03-07	GPS Interference Testing at Fort Huachuca, AZ 02 -06 MAR
+14845	2026-02-25	2026-03-28	TSA Flight Training Update for Instructing Non-U.S. Citizens and Non-U.S. Nationals
+14847	2026-02-26	2026-03-21	GPS Interference Testing at Dugway Proving Ground, UT 03 - 20 MAR
+14848	2026-02-26	2026-03-05	Asheville (KAVL) Runway Closure
+14851	2026-03-05	2026-03-10	VIP Movement Notification - Miami, FL
+14852	2026-03-03	2026-03-10	VIP Notice - Palm Beach, FL
+14854	2026-03-04	2026-03-25	GPS Interference Testing at Fort Polk, LA 05 - 24 MAR
+14855	2026-03-04	2026-03-25	GPS Interference Testing at Fort Polk, LA 05 - 24 MAR
+14856	2026-03-04	2026-03-14	GPS Interference Testing Off-the-Coast, VA 09 - 13 MAR
+14857	2026-03-04	2026-03-09	VIP Movement Notification - Thurmont, MD
+14858	2026-03-05	2026-03-14	GPS Interference Testin at Camp Blanding, FL 10 - 13 MAR
+14860	2026-03-05	2026-03-08	VIP Movement Notification - Dover, DE
+14861	2026-03-05	2026-03-08	VIP Movement Notification - Dover, DE
+14862	2026-03-06	2026-06-06	KINT Tower Closure
+14863	2026-03-06	2026-04-06	Rotorcraft Safety Insights in the FAA Safety Briefing Magazine
+14864	2026-03-06	2026-03-12	VIP Movement Notification - Cincinnati, OH
+14865	2026-03-06	2026-04-06	FAA Helicopter Instructor’s Handbook Discontinued
+14866	2026-03-08	2026-03-10	VIP Notice - Dover AFB, DE
+14867	2026-03-08	2026-03-16	VIP Notice - Palm Beach, FL
+14868	2026-03-09	2026-03-16	VIP Movement Notification - Thurmont, MD
+14869	2026-03-10	2026-03-16	GPS Interference Testing at Fort Pickett, VA 13 - 15 MAR
+14870	2026-03-11	2026-04-11	GPS Interference Testing at Yuma, AZ 16 MAR - 10 APR
+14871	2026-03-11	2026-03-23	GPS Interference Testing at Santa Catalina Island, 16 - 22 MAR CA
+14872	2026-03-11	2026-03-14	VIP Movement Notification - Rocky Mount, NC
+14873	2026-03-14	2026-03-19	VIP Movement Notification - Warren, MI
+14874	2026-03-16	2026-03-23	VIP Movement Notification - Cincinnati, OH
+14876	2026-03-16	2026-03-24	VIP Movement Notification – Palm Beach, FL
+14877	2026-03-16	2026-03-19	VIP Movement Notification – Dover, DE
+14879	2026-03-17	2026-03-26	GPS Interference Testing at White Sands Missile Range, NM 20 - 15 MAR
+14881	2026-03-17	2026-03-25	VIP Movement Notification – Austin, TX
+14882	2026-03-17	2026-03-24	VIP Movement Notification - Memphis, TN
+14883	2026-03-18	2026-03-25	VIP Movement Notification - Dallas, TX
+14885	2026-03-18	2026-03-27	AVL Runway Closures
+14886	2026-03-24	2026-04-18	CLT Surface Safety Awareness – Taxiway Nomenclature Changes
+14887	2026-03-19	2026-03-29	GPS Interference Testing at White Sands Missile Range, NM 24 - 28 MAR
+14888	2026-03-20	2026-03-28	GPS Interference Testing at Camp Shelby, MS 25 - 27 MAR
+14889	2026-03-23	2026-03-31	GPS Interference Testing at Fort Bragg, NC 26 - 30 MAR
+14890	2026-03-23	2026-03-28	VIP Notice - Miami, Florida
+14891	2026-03-23	2026-03-30	VIP Movement Notification - Palm Beach, FL
+14892	2026-03-24	2026-03-31	VIP Movement Notification - Nashville, TN
+14893	2026-03-25	2026-04-11	GPS Interference at Idaho National Labs, ID 30 MAR - 10 APR
+14894	2026-03-25	2026-04-05	GPS Interference Testing at Niceville FL, 30 MAR - 04 APR
+14895	2026-03-25	2026-04-25	Release 4.2.0
+14896	2026-03-26	2026-04-05	GPS Interference Testing at San Clemente Island, CA 31 MAR - 04 APR
+14897	2026-03-26	2026-04-25	GPS Interference Testing at Wellton, AZ 31 MAR - 24 APR
+14898	2026-03-26	2026-04-26	Teterboro (TEB) Traffic Awareness
+14899	2026-03-26	2026-04-26	Teterboro (TEB) Traffic Update
+14901	2026-03-31	2026-04-07	VIP Notice - Thurmont, MD
+14902	2026-04-07	2026-10-02	USHST Monthly Safety Report for March 2026
+14903	2026-04-01	2026-04-12	GPS Interference Testing at Ft Irwin, CA 04 - 11 APR
+14904	2026-04-01	2026-04-21	GPS Interference Testing at FT Polk, LA 05 - 20 APR
+14906	2026-04-01	2026-06-02	Common Traffic Advisory Frequency (CTAF) Communications
+14907	2026-04-02	2027-05-31	Piper Aircraft Forward Wing Spar Attachment Corrosion
+14909	2026-04-03	2026-04-09	GPS Interference Testing at San Luis, AZ 08 APR
+14910	2026-04-03	2026-04-06	VIP Movement Notification - Sterling, VA
+14911	2026-04-06	2026-04-11	VIP Movement Notification – Charlottesville,  VA
+14912	2026-04-06	2026-05-03	GPS Interference Testing at White Sands Missile Range, NM 09 APR - 02 MAY
+14913	2026-04-06	2026-04-13	Initial VIP Notification – Miami, FL
+14914	2026-04-08	2026-04-18	GPS Interference Testing at Yuma Proving Ground, AZ 13 - 17 APR
+14916	2026-04-08	2026-04-15	VIP Movement Notification - Athens, GA
+14918	2026-04-09	2026-04-12	Initial VIP Notification - Sterling, VA
+14919	2026-04-10	2026-04-15	Asheville RWY 17/35 Closure Notice – April 14, 2026
+14920	2026-04-10	2027-05-11	Circle-to-Land Approach Hazards
+14921	2026-04-10	2026-04-18	VIP Notice - Las Vegas, NV
+14922	2026-04-12	2026-04-18	VIP Movement Notification – Phoenix, AZ
+14923	2026-04-13	2026-04-22	GPS Interference Testing Yakima Training Center, WA 15 - 21 APR
+14924	2026-04-13	2026-04-23	GPS Interference Testing Fort Irwin, CA 16 - 23 APR
+14925	2026-04-13	2026-04-20	VIP Movement Notification - Bealeton, VA
+14926	2026-04-15	2026-05-03	GPS Interference Testing at White Sands Missile Range, NM 20 APR - 02 May
+14927	2026-04-15	2026-05-03	GPS Interference Testing at White Sands Missile Range, NM 20 APR - 02 MAY
+14928	2026-04-15	2026-05-09	GPS Intereference Testing at Schofield Barracks, HI 20 APR - 08 MAY
+14929	2026-04-15	2026-04-25	GPS Interference Testing at Naval Surface Warfare Center, SC 20 - 24 APR
+14930	2026-04-15	2026-04-29	GPS Interference Testing at Fort Carson, CO 20 - 28 APR
+14931	2026-04-16	2026-04-24	GPS Interference Testing at Pensacola Beach, FL 21 - 23 APR
+14932	2026-04-16	2026-04-28	GPS Interference Testing at San Clemente Island, CA 21 - 27 APR
+14933	2026-04-16	2026-04-19	VIP Movement Notification - Sterling, VA
+14935	2026-04-17	2026-04-25	GPS Interference Testing at Huntsville, AL 22 -24 APR
+14936	2026-04-20	2026-04-26	VIP Movement Notification - Palm Beach, FL
+14937	2026-04-21	2026-04-29	Modification of the Class C airspace over Fort Myers Southwest Florida International Airport (RSW) in Florida
+14941	2026-04-27	2026-09-23	USHST Monthly Safety Report for April 2026
+14945	2026-04-27	2026-05-04	VIP Movement Notification - Thurmont, MD
+14946	2026-04-27	2026-05-07	GPS Interference Testing at Camp Shelby, MS 30 APR - 06 MAY
+14947	2026-04-27	2026-05-03	VIP Movement Notification -Palm Beach, FL
+14948	2026-04-27	2026-05-02	VIP Movement Notification -The Villages, FL
+14949	2026-04-27	2026-05-04	VIP Movement Notification -Miami, FL
+14950	2026-04-28	2026-05-06	VIP Movement Notification – Des Moines, IA
+14951	2026-04-29	2026-05-15	GPS Interference Testing at Pinon Canyon, CO 04 -14 MAY
+14952	2026-04-29	2026-05-15	GPS Interference Testing at Pinon Canyon, CO 04 - 14 MAY
+14953	2026-04-29	2026-06-06	Lake Hood (LHD) Runway 14/32 Closure Notice
+14954	2026-04-30	2026-05-11	GPS Interference Testing at Dugway Proving Ground, UT 05 - 10 MAY
+14955	2026-04-30	2026-05-31	Part 141 Pilot School Comments Close on May 11
+14766	2025-12-23	-	Airworthiness Concern Lycoming IO-360 Engines
+14853	2026-03-05	-	Non-Towered Approaches - Best Practices
+14938	2026-04-21	-	Piper Aircraft - PA-28, PA-32, PA-38-112 Diode Cooler Assembly
+14939	2026-04-21	-	Wipline Float 6000A, 6100A, 8000A, 10000A,13000A Corrosion
+14940	2026-04-22	-	Leonardo AW139 Rotorcraft Cracked Main Rotor Tension Links
+14956	2026-05-01	-	Honda HA-420 (HondaJet) Runway Excursions
+14957	2026-05-01	2026-05-06	VIP Movement Notification - Oklahoma City, OK
+14958	2026-05-01	2026-05-06	VIP Movement Notification - Cincinnati, OH
+14959	2026-05-04	2026-05-24	GPS Interference Testing at Fort Polk, LA 07 - 23 MAY
+14960	2026-05-04	2026-05-10	VIP Movement Notification - Sterling, VA
+14961	2026-05-04	2026-05-11	VIP Movement Notification - Cincinnati, OH
+14962	2026-05-05	2026-05-09	VIP Movement Notification - Sterling, VA
+14963	2026-05-05	2026-05-13	VIP Movement Notification - Anchorage, AK
+14964	2026-05-22	-	Slick Champion Aerospace 4300 Series Magneto Impulse Coupler Failures
+14965	2026-05-06	2026-05-15	GPS Interference Testing at Frink, CA 11 - 14 MAY
+14966	2026-05-06	2026-05-16	GPS Interference Testing at Dahlgren, VA 11 -15 MAY
+14967	2026-05-07	2026-06-07	GPS Interference Testing at White Sands Missile Range, NM 12 -18 MAY
+14968	2026-05-08	2026-07-19	World Cup Venues and Fan Festivals Are No Drone Zones
+14969	2026-06-08	2028-05-07	HNL Runway 4L is now a Departure-ONLY RWY
+14970	2026-05-10	2026-05-16	VIP Movement Notification - Anchorage, AK
+14971	2026-05-10	2026-05-15	VIP Movement Notification - Bangor, ME
+14972	2026-05-11	2026-05-23	GPS Interference Testing at San Clemente Island, CA 14 - 22 MAY
+14973	2026-05-18	2028-06-11	Operating Tips for Bedminster TFRs 2026
+14974	2026-05-13	2026-07-20	FLIGHT ADVISORY - FIFA WORLD CUP
+14975	2026-05-13	2026-05-28	GPS Interference Testing at Electronic Proving Ground, AZ 18 - 27 MAY
+14976	2026-05-13	2026-05-19	VIP Movement Notification - Kansas City, MO
+14977	2026-05-13	2028-06-13	HNL RWY 4L is now designated as Departure-ONLY
+14978	2026-05-14	2026-05-23	GPS Interference Testing at White Sands Missile Range, NM 19 -22 MAY
+14979	2026-05-14	2026-05-18	VIP Movement Notification - Sterling, VA
+14980	2026-05-15	2026-05-21	VIP Notice - New London, CT
+14981	2026-05-15	2026-10-01	FAA Safety Briefing Magazine Subscription Update
+14982	2026-05-22	2026-05-23	VIP Movement Notification – Morristown, NJ
+14983	2026-05-18	2026-05-26	VIP Movement Notification – Cincinnati, OH
+14984	2026-07-06	2026-07-18	Direct Hire
+14985	2026-05-21	2026-05-23	VIP Movement Notification – Suffern, NY
+14986	2026-05-18	2028-06-18	Operating Tips for Bedminster TFRs 2026
+14987	2026-05-19	2026-05-30	GPS Interference Testing at White Sands Missile Range, NM 22 -29 MAY
+14988	2026-05-19	-	Robinson Helicopter Company R44, R44 II, and R66 Separated Push-Pull Tube
+14989	2026-05-20	2026-06-05	GPS Interference Testing at MacDill AFB, FL 25 MAY - 04 JUN
+14991	2026-05-21	2026-05-29	VIP Notice - Colorado Springs, CO
+14992	2026-05-21	2026-06-21	Fly In Event Rockport KRKP
+14995	2026-05-22	2026-05-26	VIP Movement Notification - Sterling, VA
+14999	2026-05-27	2026-06-10	GPS Interference Testing at Twentynine Palms, CA  31 MAY - 09 JUN
+15000	2026-05-27	2026-06-06	GPS Interference Testing at White Sands Missile Range, NM 01 -05 JUN
+15001	2026-05-28	2026-06-01	VIP Movement Notification - Sterling, VA
+15002	2026-05-28	2026-06-06	GPS Interference Testing at Fort Campbell, KY 01 - 05 JUN
+15003	2026-05-28	2026-07-31	Asheville Airport ATCT Relocation and Beacon Location Awareness
+15004	2026-05-29	2026-07-03	GPS Interference Testing at White Sands Missile Range, NM 02 JUN - 03 JUL
+15005	2026-05-29	2026-06-10	GPS Interference Testing at Sort Irwin, CA 02 - 09 JUN
+15006	2026-05-31	2026-06-09	VIP Movement Notification - Morristown/Bedminster, NJ
+15007	2026-06-01	2026-08-02	USHST Monthly Safety Report for May 2026
+15008	2026-06-01	2026-06-06	VIP Movement Notification – EAU CLAIRE, WI
+15009	2026-06-01	2026-06-05	VIP Movement Notification - Columbus, OH
+15010	2026-06-01	2026-06-05	VIP Movement Notification - Cleveland, OH
+15011	2026-06-09	2027-07-03	KPHL Hot Spot Reminder
+15012	2026-06-03	2026-07-13	GPS Interference Testing White Sands Missile Range, NM 08 - 12 JUN
+15013	2026-06-03	2026-06-13	GPS Interference Testing at Utah Test and Training Range, UT 08 -12 JUN
+15014	2026-06-03	2026-06-09	VIP Movement Notification – New York, NY
+15015	2026-06-04	2026-06-28	GPS Interference Testing at Camp Grayling, MI 09 - 27 JUN
+15016	2026-06-08	-	FAA ‘No Drone Zones’ for FIFA World Cup 2026 Stadiums, Fan Events and Base Camps - Los Angeles
+15017	2026-06-09	-	FAA ‘No Drone Zones’ for FIFA World Cup 2026 Stadiums, Fan Events and Base Camps - New York
+15018	2026-06-09	-	FAA ‘No Drone Zones’ for FIFA World Cup 2026 Stadiums, Fan Events and Base Camps - Dallas
+15019	2026-06-09	-	FAA ‘No Drone Zones’ for FIFA World Cup 2026 Stadiums, Fan Events and Base Camps - Houston
+15020	2026-06-09	-	FAA ‘No Drone Zones’ for FIFA World Cup 2026 Stadiums, Fan Events and Base Camps - Atlanta
+15021	2026-06-04	2026-07-05	FAA ‘No Drone Zones’ for FIFA World Cup 2026 Stadiums, Fan Events and Base Camps - Kansas City
+15022	2026-06-09	-	FAA ‘No Drone Zones’ for FIFA World Cup 2026 Stadiums, Fan Events and Base Camps - Boston
+15023	2026-06-09	-	FAA ‘No Drone Zones’ for FIFA World Cup 2026 Stadiums, Fan Events and Base Camps - Philadelphia
+15024	2026-06-10	-	FAA ‘No Drone Zones’ for FIFA World Cup 2026 Stadiums, Fan Events and Base Camps - Miami
+15025	2026-06-24	2026-07-19	FAA Establishes ‘No Drone Zones’ for FIFA World Cup 2026 Stadiums, Fan Events and Base Camps- Santa Clara
+15026	2026-06-11	-	FAA ‘No Drone Zones’ for FIFA World Cup 2026 Stadiums, Fan Events and Base Camps- Seattle
+15027	2026-06-05	2026-06-19	GPS Interference Testing at Fallon, NV 10 -18 JUN
+15028	2026-06-08	2026-07-20	FAA ‘No Drone Zones’ for FIFA World Cup 2026 Stadiums, Fan Events and Base Camps – San Francisco Bay Area
+15029	2026-06-08	2026-06-09	VIP TFR - New York, NY
+15031	2026-06-09	2026-06-25	AVL Runway 17/35 Closure
+15032	2026-06-10	2026-07-03	GPS Interference Testing Grand Forks AFB ND, 15 JUN - 02 JUL
+15033	2026-06-10	2026-06-19	GPS interference Testing Electronic Proving Ground, AZ 15 -18 JUN
+15034	2026-06-10	2026-07-15	VIP Movement Notification – Sterling, VA
+15035	2026-07-01	2026-07-05	Salute to America 250 NSSE FAA Advisory
+15037	2026-06-15	2026-07-16	VIP Movement Notification – Thurmont, MD
+15038	2026-06-15	2026-07-16	VIP Movement Notification – San Diego, CA
+15039	2026-07-01	2026-07-17	DIRECT HIRE in Philadelphia - Aviation Safety Inspector
+15040	2026-06-16	2026-06-24	VIP Movement Notification – Austin, TX
+15041	2026-06-18	2026-07-05	GPS Interference Testing at Yuma Proving Ground AZ, 22 JUN - 02 JUL
+15042	2026-06-18	2026-06-24	VIP Movement Notification – CARBON CO, PA
+15043	2026-06-18	2026-06-23	VIP Notice - Tucson, AZ
+15045	2026-06-20	2026-06-27	VIP Notice - LOS ANGELES, CA
+15046	2026-06-25	2026-06-29	VIP Movement Notification – Sterling, VA
+15047	2026-06-23	2026-08-24	USHST Monthly Safety Report for June 2026
+15048	2026-06-24	2026-08-10	Exercise RIMPAC June 24 -July 31, 2026
+15049	2026-06-24	2026-07-15	Asheville Regional Airport ASOS Equipment Status
+15050	2026-07-02	2026-07-10	America Sail 250 Flight Advisory
+15051	2026-06-25	2026-06-29	VIP Movement Notification – Sterling, VA
+15052	2026-06-26	2026-07-02	VIP Movement Notification – Bismarck/Medora ND
+15053	2026-06-26	2027-07-27	Watch This to Master the Helicopter ACS
+15054	2026-06-27	2026-07-02	VIP Notice - Frederick, MD and Harper's Ferry, WV
+15055	2026-06-27	2026-07-02	VIP Notice - Virginia Beach, VA
+15056	2026-06-28	2026-07-04	VIP Movement Notification – Keystone, SD
+15057	2026-06-29	2026-07-05	VIP Movement Notification - New York, NY
+15058	2026-06-29	2027-07-30	Always Put Your Flightpath First
+15059	2026-07-01	2026-08-01	Flight Service Radio Frequency Reductions
+15060	2026-07-02	2026-09-01	Potential Hazardous Operations Over 7WA7 South of Rainier National Park
+15061	2026-07-01	2026-07-06	VIP Movement Notification – Sterling, VA
+15062	2026-07-02	2026-12-02	Avoid Wildfire Smoke by 15 Miles Below 5,000 Feet
+15063	2026-07-02	2026-07-18	GPS Interference Testing Yuma, AZ 06 - 17 JUL
+15064	2026-07-02	2026-08-01	GPS Interference Testing at Grand Forks AFB, ND 06 - 31 JUL
+15065	2026-07-03	2026-07-09	VIP Movement Notification – Milwaukee, WI
+15066	2026-07-03	2026-07-07	VIP Movement Notification - Middleburg, VA
+15067	2026-07-06	2026-07-10	GPS Interference Testing Jacksonville, NC 09 JUL
+15068	2026-07-06	2026-07-13	VIP Movement Notification – Louisville/Lexington, KY
+15069	2026-07-06	2026-07-09	VIP Movement Notification - Middleburg, VA
+15070	2026-07-08	2026-07-15	GPS Interference Testing at Frink, CA 11 - 14 JUL
+15071	2026-07-08	2026-07-25	GPS Interference Testing at Lakewood, MI 13 - 24 JUL
+15072	2026-07-09	2026-07-16	VIP Movement Notification - Carlisle, PA
+15073	2026-07-09	2026-07-13	VIP Movement Notification - Sterling, VA
+15074	2026-07-14	2027-08-09	A Pilot's Guide to Weather
+15075	2026-07-10	2026-07-15	VIP Movement Notification - AUSTIN, TX
+15076	2026-07-10	2026-07-20	FIFA World Cup 2026 Flight Advisory - East Rutherford, NJ
+15077	2026-07-13	2026-07-18	VIP Movement Notification – New York, NY
+15078	2026-07-13	2026-07-20	VIP MOVEMENT NOTIFICATION - East Rutherford/Newark, NJ
+15079	2026-07-13	2026-07-20	VIP Movement Notification - Bedminster, NJ
+15080	2026-08-07	2028-07-13	New HNL Go-Around Procedures and RSAT Notes
+15081	2026-07-14	2026-07-24	GPS Interference Testing San Clemente Island, CA  17 - 23 JUL
+15082	2026-07-15	2026-07-26	GPS Interference Testing at White Sands Missile Range, NM 20 - 25 JUL
+15083	2026-07-15	2026-07-30	GPS Interference Testing at Fort Irwin, CA 20 - 29 JUL
+15084	2026-07-15	2026-10-16	V-band Coupling AMOC to AD 2023-09-09
+15085	2026-07-16	2026-07-30	GPS Interference Testing Fort Irwin, CA 20 - 29 JUL
+15086	2026-07-16	2026-07-26	GPS Interference Testing Off-the Coast SC 20 - 25 JUL
+15087	2026-07-17	2026-08-17	GPS Interference Testing at Jacksonville, NC 22 JUL -  07 AUG
+15088	2026-07-20	2026-07-23	VIP Movement Notification - Marietta, GA
+15090	2026-07-20	2026-08-20	AD 2026-14-08
+15091	2026-07-21	2026-07-23	VIP Movement Notification - Dover, DE
+15092	2026-07-21	2026-07-24	VIP Movement Notification - Middleburg, VA
+15093	2026-07-22	2026-07-30	GPS Interference Testing at FT Campbell KY 27 - 29 JUL
+15094	2026-07-22	2026-08-01	GPS Interference Testing Fort Stewart GA 27 - 31 JUL
+15095	2026-07-22	2026-08-08	GPS Interference Testing Santa Catalina Island CA 27 JUL - 07 AUG
+15096	2026-07-22	2026-09-30	FAA Job Opening Announcements- PHL
+15097	2026-07-22	2026-11-30	Greenville-Spartanburg Int'l Airport (GSP) Runway Rehab Closures
+15098	2026-07-22	2026-07-27	VIP Movement Notification - Middleburg, VA
+15099	2026-07-23	2026-08-01	GPS Interference Testing Frink, CA 28 - 31 JUL
+15100	2026-07-23	2026-09-23	New San Jose Operations FPM
+15101	2026-07-23	2026-07-28	VIP Movement Notification - Milford, MI
+15102	2026-07-24	2026-08-24	FM Diversion UAS Operations
+15103	2026-07-24	2026-07-27	VIP Movement Notification - Sterling, VA
+15104	2026-07-24	2026-08-24	Low Level Flight Operations
+15105	2026-07-26	2026-08-01	VIP Movement Notification - Thurmont, MD
+15106	2026-07-26	2026-08-01	VIP Movement Notification – Thurmont, MD
+15107	2026-07-27	2026-08-03	VIP Movement Notification – Morristown-Bedminster, NJ
+15108	2026-07-29	2026-08-03	VIP Movement Notification – Middleburg, VA
+15109	2026-07-29	2026-08-03	VIP Movement Notification – Middleburg, VA
+15111	2026-07-29	2026-08-28	GPS Interference Testing at Yuma, AZ 03 - 27 AUG
+15112	2026-07-29	2026-09-01	GPS Interference Testing at Yuma, AZ 04 - 31 AUG
+15113	2026-07-29	2026-08-08	GPS Interference Testing at Eielson AFB, AK 03 - 07 August
+15114	2026-07-29	2026-08-08	GPS Interference Testing at Fort Stockton, TX 03 - 07 AUG
+15115	2026-07-29	2026-08-07	GPS Interference Testing at White Sands Missile Range, NM  03 - 06 AUG
+15116	2026-07-29	2026-08-16	GPS Interference Testing Camp Grayling, MI 01 - 15 AUG
+15120	2026-07-30	2026-08-05	VIP MOVEMENT NOTIFICATION - Los Angeles, CA
+15121	2026-07-30	2026-08-06	VIP MOVEMENT NOTIFICATION - Las Vegas, NV
+15122	2026-07-31	2026-12-31	Coeur D' Alene Airport (COE) Air Traffic Control Tower
+15123	2026-08-01	2026-08-10	VIP Notice - Bedminster, NJ
+15125	2026-08-03	2026-08-17	VIP Movement Notification – Thurmont, MD
+15126	2026-08-05	2026-08-12	GPS Interference Testing at Fort Dix, NJ 09 - 11 AUG
+15127	2026-08-05	2026-08-15	GPS Interference Testing at White Sands Missile Range, NM 10 - 14 AUG
+15128	2026-08-05	2026-08-15	GPS Interference Tetsting at Utah Test and Training Range, UT 10 -14 AUG
+15129	2026-08-05	2026-10-05	DA 42 airplanes AD 2026-14-08
+15130	2026-08-05	2026-11-05	Twin Commander 500 - 720 Lower Wing Skin Cracking
+15131	2026-08-07	2026-08-16	GPS Interference Testing San Clemente Island, CA  12 - 15 AUG
+15132	2026-08-07	2026-08-12	VIP Movement Notification - Geneva, OH
+15133	2026-08-09	2026-08-15	VIP Movement Notification - Garden City, NY
+15134	2026-08-09	2026-08-17	VIP Movement Notification - Bedminster, NJ
+15135	2026-08-10	2027-02-10	USHST Monthly Safety Report for July 2026
+15136	2026-08-10	2026-08-21	GPS Interference Testing at Camp Shelby, MS 13 - 20 AUG
+15137	2026-09-10	2026-08-22	G{S Interference Testing at Denali, AK 14 - 21 AUG
+15138	2026-08-12	2026-08-21	GPS Interference Testing Yuma, AZ 17 - 20 AUG
+15139	2026-08-12	2026-10-30	Pilot-Controlled Lighting (PCL) Activation at Chino Airport
+15140	2026-08-13	2026-08-29	GPS Interference Testing at Dugway Proving Ground, UT 18 - 28 AUG
+15141	2026-08-13	2026-09-13	Informal Airspace Meeting - ONT Airport area
+15142	2026-08-14	2026-08-24	VIP Notification Cincinnati, OH
+15143	2026-08-14	2026-08-21	VIP Movement Notification - Southhampton, NY
+15144	2026-08-17	2026-08-28	GPS Interference Testing at Fort Huachuca, AZ 20 - 27 AUG
+15145	2026-08-17	2026-09-30	Runway Numbers Update for Nenana Municipal Airport
+15146	2026-08-18	2026-08-22	GPS Interference Testing at San Clemente Island, CA  21 AUG
+15147	2026-08-21	2026-12-18	Tempest Aero Spark Plug Cracking SB-012
+15148	2026-08-18	2026-08-22	VIP Notice - Myrtle Beach, SC
+15149	2026-08-19	2026-09-05	GPS Interference Testing at Yuma, AZ 24 AUG - 04 SEP
+15150	2026-08-19	2027-03-19	USHST Monthly Safety Report for August 2026
+15152	2026-08-21	2026-08-25	VIP Movement Notification - Bangor, ME
+15153	2026-08-20	2026-09-20	Low-Flying Aircraft Operations
+15154	2026-08-21	2026-08-29	VIP Notice - Houston, TX
+15155	2026-08-21	2026-08-29	VIP Movement Notification - JACKSON HOLE, WY
+15156	2026-08-24	2026-09-10	GPS Interference Testing at Fort Polk, LA 27 AUG - 09 SEP
+15157	2026-08-24	2026-08-29	GPS Interference Testing at Hot Springs, ID  27 - 28 AUG
+15158	2026-08-25	2026-09-03	GPS Interference testing White Sands Missile Range, NM 28 AUG - 02 SEP
+15159	2026-08-25	2026-09-01	VIP Movement Notification - Middleburg, VA
+15161	2026-08-26	2026-09-01	Initial VIP Movement Notification - Macomb County, MI
+15162	2026-08-26	2026-08-31	VIP Movement Notification - Sterling, VA
+15163	2026-08-26	2026-09-02	VIP Movement Notification - Las Vegas, NV
+15164	2026-08-27	2026-09-05	GPS Interference Testing at Posen, MI 01 - 04 SEP
+15165	2026-08-27	2026-09-11	VIP Movement Notification - Dallas, TX
+15166	2026-08-27	2026-09-11	VIP Movement Notification - Arlington, TX
+15167	2026-08-27	2026-09-11	VIP Movement Notification - Dallas, TX
+15168	2026-08-31	2026-09-08	VIP Movement Notification – Morristown/Bedminster, NJ
+15169	2026-08-31	2026-09-08	VIP Movement Notification – Morristown/Bedminster, NJ
+15170	2026-08-31	2026-09-08	VIP Movement Notification – Cincinnati, OH
+15171	2026-09-01	2026-09-10	GPS Interference Testing Off the Coast, SC 04 - 09 SEP
+15172	2026-09-02	2026-09-12	GPS Interference Testing Schofield Barracks, HI 07 - 11 SEP
+15173	2026-09-03	2026-09-19	GPS Interference Testing Camp Grayling, MI 08 - 18 SEP
+15174	2026-09-03	2026-09-19	GPS Interference Testing Stennis Space Center, MS  08 - 18 SEP
+15175	2026-09-03	2026-09-20	GPS Interference Testing White Sands Missile Range, NM 09 - 19 SEP
+15176	2026-09-03	2026-09-27	FLIGHT ADVISORY  NATIONAL SPECIAL SECURITY EVENT  UNITED NATIONS GENERAL ASSEMBLY  UNGA-81  SEPTEMBER 20, 2026 – SEPTEMBER 26, 2
+15177	2026-09-03	-	Remoe AG GX and GXiS Elevator Control Pushrod Failure
+15178	2026-09-03	2026-09-12	VIP Notice - New York, NY
+15179	2026-09-09	2026-10-30	AVL-Runway 17-35 and Taxiway Bravo Crack Seal, Seal Coat and Painting Project
+15180	2026-09-08	2026-09-14	VIP Movement Notification - Middleburg, VA
+15181	2026-09-09	2026-09-17	GPS Interference testing Fort Bragg, NC 14-16 SEP
+15182	2026-09-09	2026-09-23	GPS Interference Testing Schofield Barracks, HI 13-22 SEP
+15183	2026-09-09	2026-10-02	GPS Interference Testing McGregor Range, NM 14 SEP-01 OCT
+15184	2026-09-09	2026-09-20	GPS Interference Testing Twentynine Palms, CA 14-19 SEP
+15185	2026-09-09	2026-09-15	VIP Movement Notification - Kansas City, MO
+15186	2026-09-10	2026-10-11	GPS Interference Testing Point Mugu Sea Range, CA 15-24 SEP
+15187	2026-09-11	2026-09-19	GPS Interference Testing Edwards AFB. CA 16 - 18 SEP
+15188	2026-09-11	2026-09-17	VIP Movement Notification - Charlotte, NC
+15189	2026-09-14	2026-09-19	VIP Movement Notification - Council Bluffs, IA
+15190	2026-09-14	2026-09-23	VIP Movement Notification - New York, NY
+15191	2026-09-15	2026-09-21	VIP Movement Notification - Thurmont, MD
+15192	2026-09-16	2026-09-28	GPS Interference Testing Fort Bragg, NC 19 - 27 SEP
+15193	2026-09-16	2026-09-26	GPS Interference Testing China Lake, CA 20 - 25 SEP
+15194	2026-09-16	2026-09-26	GPS Interference Testing Aberdeen Proving Ground, MD 21 - 25 SEP
+15195	2026-09-16	2026-09-25	GPS Interference Testing Muscatatuck Training Center, IN 21 - 24 SEP
+15196	2026-09-16	2026-09-26	GPS Interference Testing at White Sands Missile Range, NM 21 - 25 SEP
+15197	2026-09-16	2026-09-26	GPS Interference Testing New Orleans, LA 21 - 25 SEP
+15198	2026-09-16	2026-09-21	VIP Movement Notification - Thurmont, MD
+15199	2026-09-17	2026-09-25	GPS Interference Testing Camp Shelby, MS 22 - 24 SEP
+15200	2026-09-17	2026-09-28	VIP Movement Notification - Thurmont, MD
+15201	2026-09-17	2026-09-22	VIP Movement Notification - Greensboro, NC
+15202	2026-09-17	2026-09-21	VIP Movement Notification - Sterling, VA
+15203	2026-09-18	2026-09-27	Initial VIP Notification – Rockbridge, OH
+15204	2026-09-21	2027-12-31	Piper PA-46 O2 Generator Protective Cap and Tube Removal
+15205	2026-09-21	2026-09-24	VIP Movement Notification - Middleburg, VA
+15206	2026-09-22	2026-09-28	VIP Movement Notification - Chicago / Medinah, IL
+15207	2026-09-23	2026-09-30	GPS Interference Testing White Sands Missile Range, NM 28 - 29 SEP
+15208	2026-09-23	2026-10-03	GPS Interference Testing MacDill AFB, FL 28 SEP - 02 OCT
+15209	2026-09-23	2026-10-18	GPS Interference Testing Wedgefield, SC 28 SEP - 17 OCT
+15210	2026-09-23	2027-03-24	USHST Monthly Safety Report for September 2026
+15211	2026-09-23	2026-09-27	VIP Movement Notification - Knoxville, TN
+15213	2026-09-24	2026-10-08	GPS Interference Testing Yukon Training Area, AK 30 SEP - 07 OCT
+15214	2026-09-24	2026-10-01	VIP Movement Notification - Brownsville, TX
+15217	2026-09-25	2026-10-02	VIP Movement Notification – Dallas, TX
+15218	2026-09-25	2026-10-02	VIP Movement Notification – Durant, OK
+15219	2026-09-26	2026-10-02	VIP Notice - Lakeland, FL
+15220	2026-09-27	2026-10-03	VIP Notice - Mobile, AL
+15221	2026-09-28	2026-10-04	GPS Interference Testing Yuma, AZ 30 SEP - 03 OCT
+15222	2026-10-19	2026-10-29	Denver Sectional Notice Correction, Telluride
+15223	2026-09-28	2026-10-29	Test
+15225	2026-09-29	-	Operational Safety Alert: Federal Register Notice Published Regarding Cessna 500 Single-Pilot Exemption
+15226	2026-09-29	2026-10-04	VIP Notice - Thurmont, MD
+15227	2026-09-29	2026-10-04	VIP Movement Notification – Dayton, OH
+15228	2026-09-30	2026-10-09	GPS Interference Testing at Frink, CA 05 - 08 OCT
+15229	2026-09-30	2026-10-16	GPS Interference Testing at Pohakuloa Training Area, HI 05 - 15 OCT
+15230	2026-09-30	2026-10-16	GPS Interference Testing at Yuma, AZ 05 - 15 OCT
+15231	2026-09-30	2026-10-06	VIP Movement Notification - Grand Island, NE
+15232	2026-10-01	2026-10-07	GPS Interference Testing Yuma, AZ 06 OCT
+15233	2026-10-01	2026-10-31	GPS Interference Testing White Sands Missile Range, NM  06 -30 OCT
+15234	2026-10-01	2026-10-07	VIP Movement Notification - Baltimore, MD
+15235	2026-10-01	2026-10-05	VIP Movement Notification - Sterling VA
+15236	2026-10-02	2027-11-02	Expect the Freeway Five Arrival into HNL Class B
+15237	2026-10-02	2026-10-16	GPS Interference Testing Yuma, AZ 07 - 15 OCT
+15238	2026-10-02	2026-10-07	VIP Movement Notification - Anchorage, AK
+15239	2026-10-02	2026-10-06	VIP Movement Notification - Fairbanks, AK
+15240	2026-10-03	2026-10-08	VIP Movement Notification - San Antonio, TX
+15241	2026-10-05	2026-10-10	VIP Movement Notification - Syracuse, NY
+15242	2026-10-05	2026-10-10	VIP Movement Notification - LIMA, OH
+15243	2026-10-05	2026-10-13	VIP Movement Notification - Cincinnati, OH
+15245	2026-10-05	2026-10-10	VIP Movement Notification - Clarksville, TN
+15246	2026-10-07	2026-10-18	GPS Interference Testing Eglin AFB, FL 12 - 17 OCT
+15247	2026-10-07	2026-10-13	VIP Movement Notification - Youngstown, OH
+15248	2026-10-08	2026-10-15	VIP Movement Notification - Kalispell, MT
+15249	2026-10-08	2026-10-15	VIP Movement Notification - Missoula, MT
+15250	2026-10-08	2026-10-17	GPS Interference Testing White Sands Missile Range, NM 13 - 16 OCT
+15251	2026-10-08	2026-10-14	Initial VIP Notification - Anchorage, AK
+15252	2026-10-08	2026-10-14	Initial VIP Movement Notification - Wasilla, AK
+15253	2026-10-08	2026-10-13	VIP Movement Notification - Sterling, VA
+15254	2026-10-08	2026-10-15	VIP Movement Notification - Las Vegas, NV
+15255	2026-10-08	2026-10-14	VIP Movement Notification - Tyler, TX
+15256	2026-10-09	2026-10-15	VIP Movement Notification - Atlanta, GA
+15257	2026-10-09	2026-10-15	VIP Notice - Bullhead City, AZ
+15258	2026-10-09	2027-11-09	Future of Flight
+15259	2026-10-10	2026-10-16	VIP Movement Notification - Monroe, MI
+15260	2026-10-12	2026-10-17	Initial VIP Movement Notification - Dalton, GA
+15261	2026-10-12	2026-10-17	Initial VIP Movement Notification - Marietta, GA
+15262	2026-10-12	2026-10-18	VIP Movement Notification - Hebron, KY
+15263	2026-10-12	2026-10-19	VIP Movement Notification - Palm Beach, FL
+15264	2026-10-13	2026-10-20	VIP Notice -  Wichita, Kansas
+15265	2026-10-13	2026-10-19	VIP NOTICE - Tampa, Florida
+15266	2026-10-13	2026-10-19	VIP Movement Notification – Middleburg, VA
+15267	2026-10-14	2026-10-15	GPS Interference Testing Yuma, AZ 19 - 23 OCT
+15268	2026-10-14	2026-10-21	VIP Movement Notification - Greenville, NC
+15270	2026-10-14	2026-10-20	VIP Movement Notification – Asheville, NC
+15271	2026-10-15	2026-10-28	GPS Interference Testing Fort Drum, NY 21 - 27 OCT
+15272	2026-10-15	2026-11-15	GPS Interference Testing Eglin AFB, FL 20 - 23 OCT
+15273	2026-10-15	2026-11-02	GPS Interference Testing Ft. Irwin CA 20 OCT - 01 NOV
+15274	2026-10-16	2026-10-23	GPS Interference Testing Glamis, CA 21 - 22 OCT
+15275	2026-10-16	2026-10-22	Initial VIP Movement Notification – Greenville & Clemson, SC
+15276	2026-10-18	2026-10-22	VIP Movement Notification – Cincinnati, OH
+15277	2026-10-17	2026-10-23	VIP Notice - Sioux City, IA
+15278	2026-10-18	2026-10-26	VIP Notice - Selfridge ANGB-Marysville,MI
+15279	2026-10-18	2026-10-23	VIP Movement Notification – North Platte, NE
+15280	2026-10-19	2026-10-24	VIP NOTICE, Fort Myers, Florida
+15281	2026-10-19	2026-10-25	INITIAL VIP NOTICE:  MACON, GEORGIA
+15282	2026-10-21	2026-10-26	VIP Movement Notification – Palm Beach, FL
+15283	2026-10-21	2026-11-05	GPS Interference Testing Schofield Barracks, HI 26 OCT - 04 NOV
+15286	2026-10-21	2026-10-26	Initial VIP Movement Notification
+15287	2026-10-21	2026-12-10	Know an exceptional pilot or mechanic? Nominate them for a National GA Award!
+15288	2026-10-22	2026-10-30	GPS Interference Testing White Sands Missile Range, NM 27 - 29 OCT
+15289	2026-10-22	2026-10-28	Initial VIP Movement Notification  Lubbock, TX
+15290	2026-10-22	2026-10-27	Initial VIP Movement Notification
+15291	2026-10-22	2026-10-27	VIP Movement Notification – Lawrence, KS
+15292	2026-10-25	2026-10-29	VIP Movement Notification – Kinston, NC
+15293	2026-10-22	2026-10-27	VIP Notice - Bozeman, MT
+15294	2026-10-23	2026-10-30	GPS Interference Testing Camp Lejeune, NC 28 - 29 OCT
+15295	2026-10-23	2026-10-29	Initial VIP Movement Notification  Chillicothe, OH.
+15296	2026-10-23	2026-10-29	Initial VIP Movement Notification  -  Columbus, OH
+15297	2026-10-23	2026-10-28	VIP Movement Notification - Flint/Howell, MI
+15298	2026-10-24	2026-10-28	VIP Movement Notification – Corpus Christi
+15299	2026-10-25	2026-10-30	VIP Movement Notification - Weatherford, TX
+15300	2026-10-25	2026-10-31	VIP Movement Notification - Daytona Beach, FL
+15301	2026-10-26	2026-10-31	Initial VIP Movement Notification - ST. Cloud, MN.
+15302	2026-10-26	2026-11-02	VIP Movement Notification – Palm Beach, FL
+15303	2026-10-26	2026-10-30	VIP Movement Notification – Charlotte, NC & Rock Hill, SC
+15304	2026-10-27	2026-11-21	GPS Interference Testing White Sands Missile Range, NM  30 OCT - 20 NOV
+15305	2026-10-27	2026-11-27	Is Your Medicine Cabinet Cleared for Takeoff? #FlySafe
+15306	2026-10-27	2026-11-03	Initial VIP Notification - Toledo, OH.
+15308	2026-10-28	2026-11-10	GPS Interference Testing Eglin Gulf Test and Training Range, FL 01 - 09 NOV
+15309	2026-10-28	2026-11-08	GPS Interference Testing Eglin Gulf Test and Training Range, FL  01 - 07 NOV
+15310	2026-10-30	2026-11-02	Initial VIP Notification - Salina, Kansas
+15311	2026-10-29	2026-11-07	GPS Interference Testing Fort Hood, TX 03 - 06 NOV
+15312	2026-10-29	2027-02-28	USHST Monthly Safety Report for October 2026
+15313	2026-10-29	2026-11-30	Asheville Regional Airport Runway Closure
+15314	2026-10-30	2026-11-14	GPS Interference Testing San Clemente Island, CA 04 - 13 NOV
+15315	2026-10-30	2026-11-14	GPS Interference Testing Middlegate, NV 04 - 13 NOV
+15316	2026-10-30	2026-11-03	Initial VIP Movement Notification - ROME, NY.
+15317	2026-10-30	-	NTSB Safety Alert SA-108 Seat Restraints
+15318	2026-10-30	2026-11-02	Initial VIP Movement Notification - Cedar Rapids, IA
+15319	2026-11-01	2026-11-07	VIP Movement Notification - Cape Canaveral, FL
+15320	2026-11-02	2026-11-17	GPS Interference Testing Off-the-Coast, HI 05 - 16 NOV
+15321	2026-11-02	2027-05-03	Better Forecasts are Hiding in Plain Sight
+15322	2026-11-02	2026-11-09	Initial VIP Movement Notification - Palm Beach, FL
+15323	2026-11-02	2026-12-03	New Recommended OKC Visual Corridor Procedure
+15324	2026-12-15	2027-12-03	2026 SC FAASTeam Representatives - Outstanding Community Support
+15325	2026-12-15	2027-12-03	2026 SC DPE of the Year - Harrison Smith
+15326	2026-12-15	2027-12-03	2026 SC FAASTeam Representative of the Year - District Honoree Jay Seward
+15327	2026-12-15	2027-12-03	2026 SC Certificated Flight Instructor of the Year - District Honoree Danny Munson
+15328	2026-11-03	2026-11-17	GPS Interference Testing Joint Base Elmendorf-Richardson, AK  06 - 16 NOV
+15329	2026-11-04	2026-11-15	GPS Interference Testing Camp Shelby, MS 08 - 14 NOV
+15330	2026-11-04	2026-11-21	GPS Interference Testing Off-the-Coast, SC 09 - 20 NOV
+15331	2026-11-04	2026-11-13	GPS Interference Testing Thermal, CA 09 - 12 NOV
+15332	2026-11-04	2026-11-06	VIP Movement Notification – Middleburg, VA
+15334	2026-11-05	2026-11-21	GPS Interference Testing Ceiba, PR 09 - 20 NOV
+15335	2026-11-05	2027-02-28	KBDN - Air Traffic Services
+15336	2026-11-06	2026-11-17	Anchorage Area GPS Interference Testing
+15337	2026-11-07	2026-11-09	VIP Movement Notification - Middleburg, VA
+15338	2026-11-07	2026-11-13	VIP Movement Notification - New Bern, NC
+15340	2026-11-09	2027-02-28	2026 General Aviation Awards
+15341	2026-11-10	2026-11-16	VIP Movement Notification - Thurmont, MD
+15342	2026-11-11	2026-11-17	VIP Movement Notification - ANCHORAGE, AK
+15344	2026-11-14	2026-11-18	VIP Movement Notification - Cincinnati/Middletown, OH
+15345	2026-11-16	2027-04-17	US Helicopter Safety Team (USHST) Monthly Safety Report for Nov 2026
+15346	2026-11-16	2026-11-20	VIP Movement Notification - ANCHORAGE, AK
+15348	2026-11-17	2026-12-18	Austin-Bergstrom International Airport (AUS) Community Workshop
+15349	2026-11-18	2026-11-23	Initial VIP Movement Notification - Sterling, VA
+15350	2026-11-18	2027-12-31	Pop quiz: When do most CFIT accidents happen?
+15351	2026-11-18	2026-11-23	VIP Notice - Middleburg, VA
+15352	2026-11-19	2026-11-30	Initial VIP Movement Notification, Cincinnati, OH
+15353	2026-11-20	2026-11-30	Initial VIP Movement Notification - Palm Beach FL
+15354	2026-11-20	2026-11-26	Initial VIP Movement Notification - Fairborn, OH
+15355	2026-11-23	2026-11-27	Initial VIP Movement Notification - Delaware, OH
+15356	2026-11-23	2026-12-17	FLIGHT ADVISORY NATIONAL SPECIAL SECURITY EVENT - DORAL, FL
+15357	2026-11-24	2026-12-02	Initial VIP Movement Notification - Birmingham, AL
+15358	2026-11-24	2027-12-25	Piper PA-44 Seminole Unexpected Stall Behavior
+15360	2026-11-29	2026-12-05	VIP Movement Notification - Simi Valley, CA
+15361	2026-11-30	2026-12-05	Initial VIP Movement Notification, Phoenix, Arizona
+15362	2026-11-30	2026-12-10	GPS Interference Testing Eielson AFB, AK 02 - 09 DEC
+15363	2026-11-30	2026-12-12	GPS Interference Testing White Sands Missile Range, NM 02 - 11 DEC
+15365	2026-11-30	2026-12-05	init
+15366	2026-11-30	2026-12-07	VIP Movement Notification – Middleburg, VA
+15367	2026-12-15	2027-12-31	2026 SC AMT of the Year - District Honoree Justin Eshleman
+15368	2026-12-15	2027-12-31	2026 SC DME of the Year - Jacob Beach
+15369	2026-12-01	2026-12-07	VIP Movement Notification, Front Royal, VA
+15370	2026-12-02	2026-12-12	GPS Interference Testing Yuma, AZ 07 - 11 DEC
+15371	2026-12-03	2026-12-07	VIP Movement Notification - Sterling, VA
+15372	2026-12-04	2026-12-16	VIP Movement Notification - Doral, FL
+15373	2026-12-06	2027-12-13	VIP Movement Notification – Newark, East Rutherford, NJ
+15374	2026-12-07	2027-01-04	VIP Notice - Palm Beach, FL
+15375	2026-12-07	2027-12-15	Initial VIP Notification - Palm Beach, FL
+15376	2026-12-07	2026-12-11	VIP Notice - Quantico, VA
+15377	2026-12-07	2026-12-13	Initial VIP Movement Notification - Doral FL
+15378	2026-12-08	2026-12-18	GPS Interference Testing Yuma, AZ 14 - 17 DEC
+15379	2026-12-08	2026-12-17	VIP Movement Notification  – Jupiter, FL
+15380	2026-12-09	2027-01-09	The Commercial Pilot Certificate Myth
+15381	2026-12-10	2026-12-14	Initial VIP Movement Notification - Middleburg, VA
+15382	2026-12-10	2026-12-14	Initial VIP Movement Notification
+15383	2026-12-14	2027-12-20	VIP Movement Notification - Phoenix, AZ
+15384	2026-12-14	2027-12-23	VIP Movement Notification – San Diego, CA
+15385	2026-12-15	2027-01-15	Rising Terrain Leaves Zero Room for Guesswork
+15386	2026-12-16	2026-12-28	VIP Movement Notification - Bozeman MT
+15387	2026-12-22	2027-01-03	Initial VIP Movement Notification - Cincinnati, OH
+14729	-	-	empty
+14742	-	-	empty
+14744	-	-	empty
+14748	-	-	empty
+14754	-	-	empty
+14767	-	-	empty
+14835	-	-	empty
+14846	-	-	empty
+14849	-	-	empty
+14850	-	-	empty
+14859	-	-	empty
+14875	-	-	empty
+14878	-	-	empty
+14880	-	-	empty
+14884	-	-	empty
+14900	-	-	empty
+14905	-	-	empty
+14908	-	-	empty
+14915	-	-	empty
+14917	-	-	empty
+14934	-	-	empty
+14942	-	-	empty
+14943	-	-	empty
+14944	-	-	empty
+14990	-	-	empty
+14993	-	-	empty
+14994	-	-	empty
+14996	-	-	empty
+14997	-	-	empty
+14998	-	-	empty
+15030	-	-	empty
+15036	-	-	empty
+15044	-	-	empty
+15089	-	-	empty
+15110	-	-	empty
+15117	-	-	empty
+15118	-	-	empty
+15119	-	-	empty
+15124	-	-	empty
+15151	-	-	empty
+15160	-	-	empty
+15212	-	-	empty
+15215	-	-	empty
+15216	-	-	empty
+15224	-	-	empty

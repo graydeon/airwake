@@ -1,0 +1,44 @@
+# Collects new FAA GPS test notices. See truth/README.md.
+name: truth
+
+on:
+  workflow_dispatch:
+  # Daily run, off until Gray turns it on: remove the two comment marks below.
+  # schedule:
+  #   - cron: "17 9 * * *"
+
+permissions:
+  contents: write
+
+concurrency: truth
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - run: sudo apt-get update -q && sudo apt-get install -qy poppler-utils
+      - name: Saved pages still give the saved lines
+        run: |
+          python3 truth/raw.py get
+          python3 truth/parse.py check
+      - name: Fetch, parse, upload and commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          status=0
+          python3 -u truth/fetch.py || status=$?   # keep what was fetched even if it stopped early
+          archive=$(python3 truth/raw.py pack)
+          python3 truth/parse.py
+          python3 truth/parse.py counts
+          # Upload first: raw.sha256 must never name an archive that is not there.
+          [ -z "$archive" ] || gh release upload faa-notices "$archive"
+          git config user.name "$(git log -1 --format=%an)"
+          git config user.email "$(git log -1 --format=%ae)"
+          git add truth
+          if ! git diff --cached --quiet; then
+            git commit -qm "Add FAA GPS test notices, $(date -u +%F)"
+            git push
+          fi
+          exit $status

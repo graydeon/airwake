@@ -1,0 +1,17 @@
+YPG_AZ GPS 26-12 REV 2
+22 JUNE - 2 JULY
+YUMA PROVING GROUND, AZ
+GPS testing is scheduled as follows and may result in unreliable or unavailable GPS signal.
+A. Centered at 332154N1142006W or the BLH VOR 109-degree radial at 25 NM.
+B. Dates and times (Dates and times are based on GMT (Z).):
+  22 - 25 JUN 26        DLY       1601Z - 1829Z
+  29 - 30 JUN 26        DLY       1601Z - 1829Z
+  01 - 02 JUL 26        DLY       1601Z - 1829Z
+C. Duration: Each event may last the entire requested period.
+D. NOTAM INFO: NAV GPS (YPG_AZ GPS 26-12 REV 2) (INCLUDING WAAS, GBAS, AND ADS-B)
+MAY NOT BE AVBL WI A:
+        5NM RADIUS AT FL250
+        4NM RADIUS AT 10000FT
+        4NM RADIUS AT 4000FT AGL
+        6NM RADIUS AT 50FT AGL
+E. Pilots are encouraged to report anomalies in accordance with the Aeronautical Information Manual (AIM)
