@@ -15,7 +15,7 @@ const usage = `usage: airwake health < day.tar
 
 health  read one adsb.lol globe_history day and print one line:
         day, aircraft, points, points with a detail object, unreadable files
-day     also look for GPS interference, and write findings.txt, evidence.txt,
+day     also look for GPS interference, and write findings.txt, evidence.txt, flights.txt,
         cells.txt and health.txt into DIR; a day that cannot be read in full
         writes nothing
 

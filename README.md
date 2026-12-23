@@ -40,7 +40,7 @@ Standard error says which days were read and by which engine:
 
 Days are fetched from the release `days-YEAR` when first asked for, about 5 MB each, and kept in the directory named by `AIRWAKE_DAYS` (default: the user's cache directory). A day is fetched again when its line in `health.txt` changes. `AIRWAKE_URL` points the commands at a fork's releases.
 
-There is no command that follows one aircraft, on purpose.
+There is no command that follows one aircraft. `flights.txt`, described below, does hold every aircraft's legs by ICAO hex, as the archive itself does.
 
 ## Read a day
 
@@ -54,7 +54,7 @@ There is no command that follows one aircraft, on purpose.
 
     cat v2026.12.21-planes-readsb-prod-0.tar.a? | airwake day out
 
-This reads the day once, prints the same health line and writes four text files into `out`. A day that cannot be read to its end writes nothing. The same day gives the same bytes.
+This reads the day once, prints the same health line and writes five text files into `out`. A day that cannot be read to its end writes nothing. The same day gives the same bytes.
 
 Places are 2 degree squares named by their south-west corner: `N54E022` is 54 to 56 north, 22 to 24 east. Times are UTC. Fields are separated by one space.
 
@@ -100,6 +100,25 @@ A value the archive does not have is `-`. Flight numbers are left out, because f
 | 8 | hit by `gps-low` |
 
 If field 5 is 0, `gps-lost` may have been blind there: the archive keeps `mlat` points only while an aircraft broadcasts no position, so they show that measuring works, but their absence proves nothing. If field 7 is 0 or 1, `gps-low` could not find anything.
+
+**`flights.txt`**: one line per flight leg of every aircraft, sorted by aircraft and time. The archive marks where a new leg starts, after a landing or a long gap; a leg of one point is left out.
+
+    32002c 2026-12-21T15:00:39Z 41.797 12.595 575 2026-12-21T15:49:15Z 41.869 12.856 ground A139 mil 3150 978 30 15 -6.9
+
+| Field | Meaning |
+|---|---|
+| 1 | ICAO hex |
+| 2 to 5 | first point: time, latitude, longitude, barometric altitude in feet or `ground` |
+| 6 to 9 | last point, the same |
+| 10 | aircraft type, as in the archive |
+| 11 | `mil` if the archive's database flags the aircraft as military |
+| 12 | highest altitude |
+| 13 | points |
+| 14 | nautical miles flown; a step faster than 1,000 knots is a false position and adds nothing |
+| 15 | nautical miles of the furthest point from the first |
+| 16 | full turns in the air, right positive: 6.9 turns to the left is `-6.9` |
+
+A leg cut by midnight is two lines, one in each day. Many miles flown but never far from the start, or many turns, is an aircraft circling.
 
 **`health.txt`**: the health line. It is written last.
 
@@ -161,4 +180,4 @@ Flight history comes from [adsb.lol](https://adsb.lol) `globe_history`, made ava
 
 ## What it publishes about aircraft
 
-Lines carry the aircraft's ICAO hex, as the source archive does. airwake adds no owner names and does not follow individual aircraft.
+Lines carry the aircraft's ICAO hex, as the source archive does. airwake adds no owner names, registrations or flight numbers. Since `flights.txt`, the record does list every aircraft's flight legs by hex, so one aircraft can be followed through it, as it can through the archive.

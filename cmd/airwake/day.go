@@ -11,6 +11,7 @@ import (
 	"runtime"
 	"time"
 
+	"github.com/graydeon/airwake/internal/flight"
 	"github.com/graydeon/airwake/internal/gps"
 	"github.com/graydeon/airwake/internal/trace"
 )
@@ -25,7 +26,8 @@ func health(in io.Reader, out, log io.Writer) error {
 
 func day(in io.Reader, out, log io.Writer, dir string) error {
 	var d gps.Day
-	date, line, err := read(in, log, d.Add)
+	var fl flight.Day
+	date, line, err := read(in, log, func(a *trace.Aircraft) { d.Add(a); fl.Add(a) })
 	if err != nil {
 		return err
 	}
@@ -33,6 +35,9 @@ func day(in io.Reader, out, log io.Writer, dir string) error {
 		return err
 	}
 	if err := d.Write(dir, date); err != nil {
+		return err
+	}
+	if err := fl.Write(dir); err != nil {
 		return err
 	}
 	if err := os.WriteFile(filepath.Join(dir, "health.txt"), []byte(line+"\n"), 0o666); err != nil {

@@ -45,7 +45,7 @@ func TestDay(t *testing.T) {
 	if want := "2026-12-21 aircraft=7 points=2217 detail=556 bad=0\n"; err != nil || out.String() != want || string(health) != want {
 		t.Errorf("printed %q, health.txt %q, %v", out.String(), health, err)
 	}
-	for _, name := range []string{"findings.txt", "evidence.txt", "cells.txt"} {
+	for _, name := range []string{"findings.txt", "evidence.txt", "cells.txt", "flights.txt"} {
 		if st, err := os.Stat(filepath.Join(dir, name)); err != nil || st.Size() == 0 {
 			t.Errorf("%s: %v", name, err)
 		}
