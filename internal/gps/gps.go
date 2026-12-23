@@ -24,8 +24,11 @@ import (
 	"github.com/graydeon/airwake/internal/trace"
 )
 
-// The thresholds were chosen on 2026-12-21 and on no other day. They must not
-// be changed to fit the FAA test windows in truth/.
+// The thresholds were chosen on 2026-12-21, except hardBank and turnQuiet:
+// those came later, from days between 2026-10-20 and 2026-12-08, after the
+// first score against the FAA test windows in truth/ failed. Days from
+// 2026-10-18 to 2026-12-14 can therefore not be used to score them. None may
+// be changed to fit the windows.
 const (
 	minAircraft = 2 // in one cell-hour, for a finding; one alone may be a faulty unit
 
@@ -39,6 +42,10 @@ const (
 	nicLow    = 5    // below this the position is not known to within 1 nm
 	lowWithin = 1800 // seconds since the last good NIC; later, the aircraft may have carried the fault away from its cause
 	lowPoints = 2    // low NIC reports in the cell-hour for an aircraft to count
+
+	hardBank  = 45 // degrees, steeper than airliners fly; the antenna on the roof then loses satellites
+	turnMax   = 30 // seconds between two reports of the track, to tell a turn from them
+	turnQuiet = 60 // seconds after a hard turn in which a low NIC says nothing about interference
 
 	maxSpeed = 0.4 // km a second, about 780 kt; a faster jump means a false position
 
@@ -139,6 +146,8 @@ func (d *Day) Add(a *trace.Aircraft) {
 	}
 	last := math.Inf(-1)   // time of the last broadcast position
 	good := math.Inf(-1)   // time of the last good NIC
+	turned := math.Inf(-1) // time of the last hard turn
+	var way *trace.Point   // last broadcast point with speed and track
 	var real *trace.Point  // last point the aircraft can have flown to
 	var gap []*trace.Point // measured points since last
 	for i := range a.Points {
@@ -146,6 +155,12 @@ func (d *Day) Add(a *trace.Aircraft) {
 		broadcast := strings.HasPrefix(p.Src, "adsb")
 		if broadcast && p.NIC >= nicGood {
 			good = p.T
+		}
+		if broadcast && p.GS >= 0 && p.Track >= 0 {
+			if way != nil && p.T-way.T <= turnMax && bank(way, p) >= hardBank {
+				turned = p.T
+			}
+			way = p
 		}
 		if real == nil || reachable(real, p) {
 			real = p
@@ -155,7 +170,7 @@ func (d *Day) Add(a *trace.Aircraft) {
 		}
 		switch {
 		case broadcast:
-			low := p.NIC < nicLow && p.T-good <= lowWithin
+			low := p.NIC < nicLow && p.T-good <= lowWithin && p.T-turned > turnQuiet
 			where := p
 			if low {
 				where = real // a false position must not place a finding
@@ -249,6 +264,16 @@ func (d *Day) Add(a *trace.Aircraft) {
 func reachable(a, b *trace.Point) bool {
 	dlon := math.Remainder(b.Lon-a.Lon, 360) * math.Cos((a.Lat+b.Lat)/2*math.Pi/180)
 	return math.Hypot(b.Lat-a.Lat, dlon)*111.2 <= 5+maxSpeed*(b.T-a.T)
+}
+
+// bank is the angle, in degrees, at which an aircraft must lean to turn from
+// the track at a to the track at b in level flight.
+func bank(a, b *trace.Point) float64 {
+	if b.T <= a.T {
+		return 0
+	}
+	turn := math.Abs(math.Remainder(b.Track-a.Track, 360)) * math.Pi / 180 / (b.T - a.T)
+	return math.Atan(b.GS*0.5144*turn/9.81) * 180 / math.Pi
 }
 
 func add(n *int, yes bool) {

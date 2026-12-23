@@ -98,6 +98,13 @@ func TestRules(t *testing.T) {
 	below := func(f func(float64, *trace.Point)) func(float64, *trace.Point) {
 		return func(t float64, p *trace.Point) { f(t, p); p.Alt = 9975 }
 	}
+	// turning flies at 400 kt, changes track by step degrees every 5 s until second 600, then flies straight.
+	turning := func(step float64, f func(float64, *trace.Point)) func(float64, *trace.Point) {
+		return func(t float64, p *trace.Point) {
+			f(t, p)
+			p.GS, p.Track = 400, math.Mod(step*min(t, 600)/5, 360)
+		}
+	}
 	const lost, lowNIC = "2026-12-21T01Z N50E010 gps-lost 2 2 a,b\n", "2026-12-21T01Z N50E010 gps-low 2 2 a,b\n"
 	for _, c := range []struct {
 		name string
@@ -112,6 +119,11 @@ func TestRules(t *testing.T) {
 		{"low", low(600, 900), lowNIC},
 		{"one low report", low(600, 605), ""},
 		{"low from the start", low(0, 3600), ""},
+		{"low in a hard turn", turning(20, low(300, 600)), ""},           // 55 degrees of bank
+		{"low in an airliner's turn", turning(5, low(300, 600)), lowNIC}, // 20 degrees
+		{"low within 60 s of a hard turn", turning(20, low(600, 665)), ""},
+		{"low later than that", turning(20, low(600, 675)), lowNIC},
+		{"lost in a hard turn", turning(20, gap(300, 500)), lost},
 		{"low below 10000 ft", below(low(600, 900)), ""},
 		{"low long after the last good one", func(t float64, p *trace.Point) {
 			if t > 600 {
