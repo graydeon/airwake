@@ -21,12 +21,16 @@ func TestQuery(t *testing.T) {
 			"706064 2026-09-10T20:00:00.00Z 22.9 55.4 36050 463.2 300.8 adsb_icao 0 0 0 3\n",
 		"findings.txt": "2026-09-10T14Z N22E054 gps-low 2 30 706064,706132\n" +
 			"2026-09-10T14Z N58E024 gps-lost 2 5 151e7a,781225\n",
+		"flights.txt": "aaa111 2026-09-10T14:00:00Z 58.5 24.5 9000 2026-09-10T16:00:00Z 58.6 24.6 9000 B350 - 24000 900 400 30 -12.5\n" +
+			"aaa222 2026-09-10T14:00:00Z 58.5 24.5 ground 2026-09-10T16:00:00Z 58.6 24.6 ground C172 - 3000 900 400 30 40.0\n" +
+			"aaa333 2026-09-10T14:00:00Z 22.5 54.5 9000 2026-09-10T16:00:00Z 30.6 60.6 9000 B738 - 36000 900 700 600 11.0\n" +
+			"aaa444 2026-09-10T15:00:00Z 22.5 54.5 9000 2026-09-10T16:00:00Z 22.6 54.6 9000 TEX2 mil 15000 900 300 20 10.0\n",
 		"health.txt": "2026-09-10 aircraft=7 points=9 detail=1 bad=0\n",
 	}
 	var day bytes.Buffer
 	z := gzip.NewWriter(&day)
 	w := tar.NewWriter(z)
-	for _, name := range []string{"cells.txt", "evidence.txt", "findings.txt", "health.txt"} {
+	for _, name := range []string{"cells.txt", "evidence.txt", "findings.txt", "flights.txt", "health.txt"} {
 		w.WriteHeader(&tar.Header{Name: "2026-09-10/" + name, Mode: 0o644, Size: int64(len(files[name]))})
 		w.Write([]byte(files[name]))
 	}
@@ -65,6 +69,9 @@ func TestQuery(t *testing.T) {
 			"days asked=3 read=1 engine aaaa=1\nnotrun (not read): 2026-09-09\nunlisted (not read): 2026-09-08\n", true},
 		{"places 2026-09", "N22E054 hours=1 seen=2 days=1 aircraft=2 first=2026-09-10T14Z last=2026-09-10T14Z\n" +
 			"N58E024 hours=1 seen=1 days=1 aircraft=2 first=2026-09-10T14Z last=2026-09-10T14Z\n", "", true},
+		{"orbits 2026-09-10", strings.Join(strings.SplitAfter(files["flights.txt"], "\n")[0:1], "") + strings.SplitAfter(files["flights.txt"], "\n")[3], "", false},
+		{"orbits 2026-09-10T14", strings.SplitAfter(files["flights.txt"], "\n")[0], "", false},
+		{"orbits 2026-09-10 N22E054", strings.SplitAfter(files["flights.txt"], "\n")[3], "", false},
 		{"look 2026-09-10T14Z N22E054", "day 2026-09-10 ok prod-0 5 aaaa aircraft=7 points=9 detail=1 bad=0\n" +
 			"cell 2026-09-10T14Z N22E054 45 44 1 0 30 6\n" +
 			"finding 2026-09-10T14Z N22E054 gps-low 2 30 706064,706132\n" +

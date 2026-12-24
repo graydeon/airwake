@@ -369,6 +369,41 @@ func find(s *store, q question, out io.Writer) error {
 	return err
 }
 
+// An orbit is a flight leg that went round at least orbitTurns times, climbed
+// to orbitAlt feet or more and never went further than orbitFar nautical miles
+// from its first point.
+const (
+	orbitTurns = 10
+	orbitAlt   = 10000
+	orbitFar   = 40
+)
+
+// orbits prints the lines of flights.txt that are orbits. WHEN is matched
+// against the leg's first hour and WHERE against the square of its first point.
+func orbits(s *store, q question, out io.Writer) error {
+	w := bufio.NewWriter(out)
+	err := s.each(q, map[string]func(string){"flights.txt": func(l string) {
+		f := strings.Fields(l)
+		if len(f) < 16 || len(f[1]) < 13 || f[1][:13] < q.lo || f[1][:13] > q.hi {
+			return
+		}
+		turns, _ := strconv.ParseFloat(f[15], 64)
+		top, _ := strconv.Atoi(f[11]) // "ground" is 0
+		far, _ := strconv.ParseFloat(f[14], 64)
+		lat, err1 := strconv.ParseFloat(f[2], 64)
+		lon, err2 := strconv.ParseFloat(f[3], 64)
+		if math.Abs(turns) < orbitTurns || top < orbitAlt || far > orbitFar || err1 != nil || err2 != nil {
+			return
+		}
+		even := func(x float64) int { return 2 * int(math.Floor(x/2)) }
+		if q.where == nil || q.where[gps.Cell{Lat: even(lat), Lon: even(lon)}.String()] {
+			fmt.Fprintln(w, l)
+		}
+	}})
+	w.Flush()
+	return err
+}
+
 // places prints one line for each square with a finding, most hours first.
 func places(s *store, q question, out io.Writer) error {
 	type place struct {

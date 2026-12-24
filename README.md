@@ -10,12 +10,13 @@ Needs Go 1.27. The program is one static binary and does not need AVX.
 
     CGO_ENABLED=0 go install ./cmd/airwake
 
-Three commands read what airwake has published, without the archive. Each needs a time; a place and a signal narrow it.
+Four commands read what airwake has published, without the archive. Each needs a time; a place and a signal narrow it.
 
     airwake places 2026-09                       # where, over a month
     airwake find 2026-09-10 59.4,24.8,150        # findings within 150 nautical miles of a point
     airwake find 2026-08-18..2026-10-14 N58E024 gps-lost
     airwake look 2026-09-10T14 N22E054           # everything on one square and hour
+    airwake orbits 2026-12-15..2026-12-21        # flight legs that circled high up
 
 | Argument | Forms |
 |---|---|
@@ -31,6 +32,10 @@ Three commands read what airwake has published, without the archive. Each needs 
   `hours` had a finding, `seen` had any aircraft at 10,000 ft or above, `aircraft` counts different aircraft hit.
 - **`look`** prints the day's line of `health.txt` (`day`), the square's line of `cells.txt` (`cell`), its findings (`finding`) and the archive points behind them from the hour before to the hour after (`evidence`). A square with no aircraft says `not seen`, which is not the same as quiet.
 
+- **`orbits`** prints the lines of `flights.txt`, described below, for legs that circled high up: at least 10 full turns, 10,000 ft or more at the top, and never over 40 nautical miles from the first point. It takes a time and a place, no signal. The time is matched against the leg's first hour and the place against the square of its first point.
+
+  One week, 2026-12-15 to 21, gave 240 legs. Most are military trainers (T-6, T-38, Hawk) and parachute aircraft. The rest include King Air 350s, PC-12s and Bayraktar TB2s that circle the same place day after day. The rule does not tell these apart; the type and `mil` fields do. A leg that flies more than 40 nautical miles to its station before circling is not found.
+
 Standard error says which days were read and by which engine:
 
     days asked=5 read=2 engine d09a6901d8cc=2
@@ -38,7 +43,7 @@ Standard error says which days were read and by which engine:
 
 **Exit status 3** means the answer was printed, but a day asked for has no full result. Nothing found there is not the same as nothing there. Days of different engines were made by different versions of the detector; do not compare their counts.
 
-Days are fetched from the release `days-YEAR` when first asked for, about 5 MB each, and kept in the directory named by `AIRWAKE_DAYS` (default: the user's cache directory). A day is fetched again when its line in `health.txt` changes. `AIRWAKE_URL` points the commands at a fork's releases.
+Days are fetched from the release `days-YEAR` when first asked for, about 10 MB each, and kept in the directory named by `AIRWAKE_DAYS` (default: the user's cache directory). A day is fetched again when its line in `health.txt` changes. `AIRWAKE_URL` points the commands at a fork's releases.
 
 There is no command that follows one aircraft. `flights.txt`, described below, does hold every aircraft's legs by ICAO hex, as the archive itself does.
 

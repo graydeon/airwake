@@ -12,6 +12,7 @@ const usage = `usage: airwake health < day.tar
        airwake find WHEN [WHERE] [SIGNAL]
        airwake places WHEN [WHERE] [SIGNAL]
        airwake look HOUR SQUARE
+       airwake orbits WHEN [WHERE]
 
 health  read one adsb.lol globe_history day and print one line:
         day, aircraft, points, points with a detail object, unreadable files
@@ -19,7 +20,7 @@ day     also look for GPS interference, and write findings.txt, evidence.txt, fl
         cells.txt and health.txt into DIR; a day that cannot be read in full
         writes nothing
 
-The other three read the published record. They fetch the days they need
+The other four read the published record. They fetch the days they need
 and keep them in AIRWAKE_DAYS (default: the user's cache directory).
 
 find    print the findings: hour, square, signal, aircraft hit, aircraft
@@ -28,6 +29,10 @@ places  print one line per square with a finding, most hours first: hours
         with a finding, hours with any aircraft seen, days, aircraft, first, last
 look    print all the record holds on one square and hour: the day's health,
         the square's counts, its findings and the points behind them
+orbits  print the flight legs that circled high up: at least 10 full turns,
+        10,000 ft or more at the top, never over 40 nautical miles from the
+        first point. Lines are those of flights.txt; WHERE is the square of
+        the first point
 
 WHEN    2026, 2026-09, 2026-09-10, 2026-09-10T14 or FROM..TO, in UTC
 WHERE   a 2 degree square (N54E022), LAT,LON (its square) or LAT,LON,MILES
@@ -46,7 +51,7 @@ func main() {
 		err = health(os.Stdin, os.Stdout, os.Stderr)
 	case len(args) == 2 && args[0] == "day":
 		err = day(os.Stdin, os.Stdout, os.Stderr, args[1])
-	case len(args) >= 2 && (args[0] == "find" || args[0] == "places" || args[0] == "look"):
+	case len(args) >= 2 && (args[0] == "find" || args[0] == "places" || args[0] == "look" || args[0] == "orbits"):
 		err = query(args[0], args[1:], os.Stdout, os.Stderr)
 	default:
 		fmt.Fprint(os.Stderr, usage)
@@ -70,5 +75,5 @@ func query(cmd string, args []string, out, log io.Writer) error {
 	if err != nil {
 		return err
 	}
-	return map[string]func(*store, question, io.Writer) error{"find": find, "places": places, "look": look}[cmd](s, q, out)
+	return map[string]func(*store, question, io.Writer) error{"find": find, "places": places, "look": look, "orbits": orbits}[cmd](s, q, out)
 }
