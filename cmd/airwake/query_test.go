@@ -72,6 +72,8 @@ func TestQuery(t *testing.T) {
 		{"orbits 2026-09-10", strings.Join(strings.SplitAfter(files["flights.txt"], "\n")[0:1], "") + strings.SplitAfter(files["flights.txt"], "\n")[3], "", false},
 		{"orbits 2026-09-10T14", strings.SplitAfter(files["flights.txt"], "\n")[0], "", false},
 		{"orbits 2026-09-10 N22E054", strings.SplitAfter(files["flights.txt"], "\n")[3], "", false},
+		{"circled 2026-09", "58.5,24.5 days=1 legs=1 aircraft=1 turns=12 first=2026-09-10 last=2026-09-10 B350\n" +
+			"22.5,54.5 days=1 legs=1 aircraft=1 turns=10 first=2026-09-10 last=2026-09-10 TEX2/mil\n", "", true},
 		{"look 2026-09-10T14Z N22E054", "day 2026-09-10 ok prod-0 5 aaaa aircraft=7 points=9 detail=1 bad=0\n" +
 			"cell 2026-09-10T14Z N22E054 45 44 1 0 30 6\n" +
 			"finding 2026-09-10T14Z N22E054 gps-low 2 30 706064,706132\n" +

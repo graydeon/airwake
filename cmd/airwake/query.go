@@ -378,11 +378,11 @@ const (
 	orbitFar   = 40
 )
 
-// orbits prints the lines of flights.txt that are orbits. WHEN is matched
-// against the leg's first hour and WHERE against the square of its first point.
-func orbits(s *store, q question, out io.Writer) error {
-	w := bufio.NewWriter(out)
-	err := s.each(q, map[string]func(string){"flights.txt": func(l string) {
+// eachOrbit hands fn the fields of each line of flights.txt that is an orbit
+// asked for. WHEN is matched against the leg's first hour and WHERE against
+// the square of its first point.
+func (s *store) eachOrbit(q question, fn func(l string, f []string, lat, lon, turns float64)) error {
+	return s.each(q, map[string]func(string){"flights.txt": func(l string) {
 		f := strings.Fields(l)
 		if len(f) < 16 || len(f[1]) < 13 || f[1][:13] < q.lo || f[1][:13] > q.hi {
 			return
@@ -397,9 +397,58 @@ func orbits(s *store, q question, out io.Writer) error {
 		}
 		even := func(x float64) int { return 2 * int(math.Floor(x/2)) }
 		if q.where == nil || q.where[gps.Cell{Lat: even(lat), Lon: even(lon)}.String()] {
-			fmt.Fprintln(w, l)
+			fn(l, f, lat, lon, math.Abs(turns))
 		}
 	}})
+}
+
+// orbits prints the lines of flights.txt that are orbits.
+func orbits(s *store, q question, out io.Writer) error {
+	w := bufio.NewWriter(out)
+	err := s.eachOrbit(q, func(l string, _ []string, _, _, _ float64) { fmt.Fprintln(w, l) })
+	w.Flush()
+	return err
+}
+
+// circled prints one line for each place orbits began from, most days first.
+// A place is the first point rounded to a tenth of a degree.
+func circled(s *store, q question, out io.Writer) error {
+	type place struct {
+		days, aircraft, types map[string]bool
+		legs                  int
+		turns                 float64
+	}
+	all := map[string]*place{}
+	err := s.eachOrbit(q, func(_ string, f []string, lat, lon, turns float64) {
+		k := fmt.Sprintf("%.1f,%.1f", math.Round(lat*10)/10+0, math.Round(lon*10)/10+0)
+		p := all[k]
+		if p == nil {
+			p = &place{days: map[string]bool{}, aircraft: map[string]bool{}, types: map[string]bool{}}
+			all[k] = p
+		}
+		t := f[9]
+		if f[10] == "mil" {
+			t += "/mil"
+		}
+		p.days[f[1][:10]], p.aircraft[f[0]], p.types[t] = true, true, true
+		p.legs++
+		p.turns += turns
+	})
+	keys := slices.Sorted(maps.Keys(all))
+	sort.SliceStable(keys, func(i, j int) bool {
+		a, b := all[keys[i]], all[keys[j]]
+		if len(a.days) != len(b.days) {
+			return len(a.days) > len(b.days)
+		}
+		return a.turns/float64(a.legs) > b.turns/float64(b.legs)
+	})
+	w := bufio.NewWriter(out)
+	for _, k := range keys {
+		p := all[k]
+		days := slices.Sorted(maps.Keys(p.days))
+		fmt.Fprintf(w, "%s days=%d legs=%d aircraft=%d turns=%.0f first=%s last=%s %s\n", k, len(days), p.legs,
+			len(p.aircraft), p.turns/float64(p.legs), days[0], days[len(days)-1], strings.Join(slices.Sorted(maps.Keys(p.types)), ","))
+	}
 	w.Flush()
 	return err
 }

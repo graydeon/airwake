@@ -10,13 +10,14 @@ Needs Go 1.27. The program is one static binary and does not need AVX.
 
     CGO_ENABLED=0 go install ./cmd/airwake
 
-Four commands read what airwake has published, without the archive. Each needs a time; a place and a signal narrow it.
+Five commands read what airwake has published, without the archive. Each needs a time; a place and a signal narrow it.
 
     airwake places 2026-09                       # where, over a month
     airwake find 2026-09-10 59.4,24.8,150        # findings within 150 nautical miles of a point
     airwake find 2026-08-18..2026-10-14 N58E024 gps-lost
     airwake look 2026-09-10T14 N22E054           # everything on one square and hour
     airwake orbits 2026-12-15..2026-12-21        # flight legs that circled high up
+    airwake circled 2026-12                      # the places they circled from, most days first
 
 | Argument | Forms |
 |---|---|
@@ -35,6 +36,16 @@ Four commands read what airwake has published, without the archive. Each needs a
 - **`orbits`** prints the lines of `flights.txt`, described below, for legs that circled high up: at least 10 full turns, 10,000 ft or more at the top, and never over 40 nautical miles from the first point. It takes a time and a place, no signal. The time is matched against the leg's first hour and the place against the square of its first point.
 
   One week, 2026-12-15 to 21, gave 240 legs. Most are military trainers (T-6, T-38, Hawk) and parachute aircraft. The rest include King Air 350s, PC-12s and Bayraktar TB2s that circle the same place day after day. The rule does not tell these apart; the type and `mil` fields do. A leg that flies more than 40 nautical miles to its station before circling is not found.
+
+- **`circled`** groups the orbits by place, the first point rounded to a tenth of a degree, and prints one line per place, most days first:
+
+      27.5,-99.5 days=5 legs=5 aircraft=2 turns=65 first=2026-12-12 last=2026-12-19 B350,BE30
+
+  `turns` is the mean number of full turns per leg; a type followed by `/mil` is flagged military. Days alone do not separate watching from training: in the first 22 days of December 2026 the busiest places were air force training bases, with many aircraft and about 12 turns a leg. Few aircraft with many turns each is the mark of one aircraft holding over one place:
+
+      airwake circled 2026-12 | awk -F'[ =]' '$7<=2 && $3>=3' | sort -t= -k5,5nr
+
+  That also keeps parachute aircraft and tethered balloons.
 
 Standard error says which days were read and by which engine:
 
