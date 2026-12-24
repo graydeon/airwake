@@ -32,10 +32,12 @@ look    print all the record holds on one square and hour: the day's health,
         the square's counts, its findings and the points behind them
 orbits  print the flight legs that circled high up: at least 10 full turns,
         10,000 ft or more at the top, never over 40 nautical miles from the
-        first point. Lines are those of flights.txt; WHERE is the square of
-        the first point
+        first point. Lines are those of flights.txt, then the operator when
+        it is military, government or police; WHERE is the square of the
+        first point
 circled print one line per place orbits began from, most days first: days,
-        legs, aircraft, mean full turns per leg, first and last day, types.
+        legs, aircraft, mean full turns per leg, first and last day, types,
+        operators.
         A place is the first point rounded to a tenth of a degree
 
 WHEN    2026, 2026-09, 2026-09-10, 2026-09-10T14 or FROM..TO, in UTC

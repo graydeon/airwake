@@ -33,19 +33,21 @@ Five commands read what airwake has published, without the archive. Each needs a
   `hours` had a finding, `seen` had any aircraft at 10,000 ft or above, `aircraft` counts different aircraft hit.
 - **`look`** prints the day's line of `health.txt` (`day`), the square's line of `cells.txt` (`cell`), its findings (`finding`) and the archive points behind them from the hour before to the hour after (`evidence`). A square with no aircraft says `not seen`, which is not the same as quiet.
 
-- **`orbits`** prints the lines of `flights.txt`, described below, for legs that circled high up: at least 10 full turns, 10,000 ft or more at the top, and never over 40 nautical miles from the first point. It takes a time and a place, no signal. The time is matched against the leg's first hour and the place against the square of its first point.
+- **`orbits`** prints the lines of `flights.txt`, described below, for legs that circled high up: at least 10 full turns, 10,000 ft or more at the top, and never over 40 nautical miles from the first point. It takes a time and a place, no signal. The time is matched against the leg's first hour and the place against the square of its first point. Each line ends with one more field, the operator, as `Pol:Phoenix_Police_Dept`, or `-` when it is not known.
 
   One week, 2026-12-15 to 21, gave 240 legs. Most are military trainers (T-6, T-38, Hawk) and parachute aircraft. The rest include King Air 350s, PC-12s and Bayraktar TB2s that circle the same place day after day. The rule does not tell these apart; the type and `mil` fields do. A leg that flies more than 40 nautical miles to its station before circling is not found.
 
 - **`circled`** groups the orbits by place, the first point rounded to a tenth of a degree, and prints one line per place, most days first:
 
-      27.5,-99.5 days=5 legs=5 aircraft=2 turns=65 first=2026-12-12 last=2026-12-19 B350,BE30
+      -37.7,144.9 days=5 legs=6 aircraft=1 turns=33 first=2026-12-01 last=2026-12-21 B350 Pol:Victoria_Police
 
-  `turns` is the mean number of full turns per leg; a type followed by `/mil` is flagged military. Days alone do not separate watching from training: in the first 22 days of December 2026 the busiest places were air force training bases, with many aircraft and about 12 turns a leg. Few aircraft with many turns each is the mark of one aircraft holding over one place:
+  `turns` is the mean number of full turns per leg; a type followed by `/mil` is flagged military. The last field lists the operators known, or `-`. Days alone do not separate watching from training: in the first 22 days of December 2026 the busiest places were air force training bases, with many aircraft and about 12 turns a leg. Few aircraft with many turns each is the mark of one aircraft holding over one place:
 
       airwake circled 2026-12 | awk -F'[ =]' '$7<=2 && $3>=3' | sort -t= -k5,5nr
 
   That also keeps parachute aircraft and tethered balloons.
+
+Operators come from [plane-alert-db](https://github.com/sdr-enthusiasts/plane-alert-db), a public list under the Open Database License, and only for aircraft it marks as military (`Mil`), government (`Gov`) or police (`Pol`): about 13,000 aircraft. Its civil rows, which include private owners, are not used. The list is built into the program as `cmd/airwake/operators.txt`; `operators/update` rewrites it. It named the operator of 263 of the 779 orbits in the first 22 days of December 2026. No name does not mean a private aircraft.
 
 Standard error says which days were read and by which engine:
 
@@ -196,4 +198,4 @@ Flight history comes from [adsb.lol](https://adsb.lol) `globe_history`, made ava
 
 ## What it publishes about aircraft
 
-Lines carry the aircraft's ICAO hex, as the source archive does. airwake adds no owner names, registrations or flight numbers. Since `flights.txt`, the record does list every aircraft's flight legs by hex, so one aircraft can be followed through it, as it can through the archive.
+Lines carry the aircraft's ICAO hex, as the source archive does. airwake adds no registrations, flight numbers or names of private owners. `orbits` and `circled` name the operator of an aircraft only when a public list marks it as military, government or police. Since `flights.txt`, the record does list every aircraft's flight legs by hex, so one aircraft can be followed through it, as it can through the archive.

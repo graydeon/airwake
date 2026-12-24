@@ -1,0 +1,24 @@
+#!/bin/sh
+# Rewrite cmd/airwake/operators.txt from plane-alert-db: one line per aircraft
+# flown by a military, a government or a police force, as "hex kind operator".
+# Its civil rows, which include private owners, are left out.
+# usage: operators/update [plane-alert-db.csv]   (fetched when not given)
+set -eu
+cd "$(dirname "$0")/.."
+src=https://raw.githubusercontent.com/sdr-enthusiasts/plane-alert-db/main/plane-alert-db.csv
+tmp=$(mktemp)
+trap 'rm -f "$tmp"' EXIT
+if [ $# -gt 0 ]; then cat "$1" > "$tmp"; else curl -fsSL --retry 3 --max-time 600 "$src" > "$tmp"; fi
+{
+	echo "# Operators of military (Mil), government (Gov) and police (Pol) aircraft, by ICAO hex."
+	echo "# From plane-alert-db, https://github.com/sdr-enthusiasts/plane-alert-db, under the"
+	echo "# Open Database License. Made by operators/update; do not edit by hand."
+	awk -F, 'NR > 1 && ($6 == "Mil" || $6 == "Gov" || $6 == "Pol") && $1 ~ /^[0-9A-Fa-f]+$/ && length($1) <= 6 && $3 != "" {
+		hex = tolower($1); while (length(hex) < 6) hex = "0" hex
+		name = $3; gsub(/[ \t]+/, "_", name)
+		print hex, $6, name
+	}' "$tmp" | sort -u
+} > cmd/airwake/operators.txt
+n=$(grep -vc '^#' cmd/airwake/operators.txt)
+[ "$n" -ge 10000 ] || { echo "operators: only $n lines, source looks wrong" >&2; exit 1; }
+echo "operators: $n aircraft"

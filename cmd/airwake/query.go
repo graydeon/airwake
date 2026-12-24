@@ -5,6 +5,7 @@ import (
 	"bufio"
 	"compress/gzip"
 	"context"
+	_ "embed"
 	"errors"
 	"fmt"
 	"io"
@@ -19,6 +20,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/graydeon/airwake/internal/gps"
@@ -402,10 +404,36 @@ func (s *store) eachOrbit(q question, fn func(l string, f []string, lat, lon, tu
 	}})
 }
 
-// orbits prints the lines of flights.txt that are orbits.
+// operators.txt names who flies an aircraft, for military, government and
+// police aircraft only: hex, kind, name. See operators/update.
+//
+//go:embed operators.txt
+var operatorsTxt string
+
+// operator gives "Kind:Name" for a hex, or "-" when the list does not hold it.
+var operator = func() func(hex string) string {
+	load := sync.OnceValue(func() map[string]string {
+		m := map[string]string{}
+		for l := range strings.Lines(operatorsTxt) {
+			if f := strings.Fields(l); len(f) == 3 && f[0] != "#" {
+				m[f[0]] = f[1] + ":" + f[2]
+			}
+		}
+		return m
+	})
+	return func(hex string) string {
+		if o := load()[hex]; o != "" {
+			return o
+		}
+		return "-"
+	}
+}()
+
+// orbits prints the lines of flights.txt that are orbits, each followed by
+// its operator.
 func orbits(s *store, q question, out io.Writer) error {
 	w := bufio.NewWriter(out)
-	err := s.eachOrbit(q, func(l string, _ []string, _, _, _ float64) { fmt.Fprintln(w, l) })
+	err := s.eachOrbit(q, func(l string, f []string, _, _, _ float64) { fmt.Fprintln(w, l, operator(f[0])) })
 	w.Flush()
 	return err
 }
@@ -414,16 +442,16 @@ func orbits(s *store, q question, out io.Writer) error {
 // A place is the first point rounded to a tenth of a degree.
 func circled(s *store, q question, out io.Writer) error {
 	type place struct {
-		days, aircraft, types map[string]bool
-		legs                  int
-		turns                 float64
+		days, aircraft, types, ops map[string]bool
+		legs                       int
+		turns                      float64
 	}
 	all := map[string]*place{}
 	err := s.eachOrbit(q, func(_ string, f []string, lat, lon, turns float64) {
 		k := fmt.Sprintf("%.1f,%.1f", math.Round(lat*10)/10+0, math.Round(lon*10)/10+0)
 		p := all[k]
 		if p == nil {
-			p = &place{days: map[string]bool{}, aircraft: map[string]bool{}, types: map[string]bool{}}
+			p = &place{days: map[string]bool{}, aircraft: map[string]bool{}, types: map[string]bool{}, ops: map[string]bool{}}
 			all[k] = p
 		}
 		t := f[9]
@@ -431,6 +459,9 @@ func circled(s *store, q question, out io.Writer) error {
 			t += "/mil"
 		}
 		p.days[f[1][:10]], p.aircraft[f[0]], p.types[t] = true, true, true
+		if o := operator(f[0]); o != "-" {
+			p.ops[o] = true
+		}
 		p.legs++
 		p.turns += turns
 	})
@@ -446,8 +477,12 @@ func circled(s *store, q question, out io.Writer) error {
 	for _, k := range keys {
 		p := all[k]
 		days := slices.Sorted(maps.Keys(p.days))
-		fmt.Fprintf(w, "%s days=%d legs=%d aircraft=%d turns=%.0f first=%s last=%s %s\n", k, len(days), p.legs,
-			len(p.aircraft), p.turns/float64(p.legs), days[0], days[len(days)-1], strings.Join(slices.Sorted(maps.Keys(p.types)), ","))
+		ops := strings.Join(slices.Sorted(maps.Keys(p.ops)), ",")
+		if ops == "" {
+			ops = "-"
+		}
+		fmt.Fprintf(w, "%s days=%d legs=%d aircraft=%d turns=%.0f first=%s last=%s %s %s\n", k, len(days), p.legs,
+			len(p.aircraft), p.turns/float64(p.legs), days[0], days[len(days)-1], strings.Join(slices.Sorted(maps.Keys(p.types)), ","), ops)
 	}
 	w.Flush()
 	return err
