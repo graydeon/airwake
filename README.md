@@ -49,7 +49,7 @@ The program is one static binary and does not need AVX. Take the file for your s
 
     CGO_ENABLED=0 go install ./cmd/airwake
 
-The release files can be built again bit for bit: a fresh clone of the tag, the same Go version (v0.1.0 used 1.27.5) and the build line of [release.yml](.github/workflows/release.yml) give the checksums in `sha256sums.txt`.
+The release files can be built again bit for bit: a fresh clone of the tag, the Go version named in the release notes and the build line of [release.yml](.github/workflows/release.yml) give the checksums in `sha256sums.txt`. v0.1.0 was built with Go 1.27.5, and only its Linux amd64 file comes out the same from a clean clone: the workflow then wrote its output inside the checkout, so the five files built after the first are stamped as modified. They match once a directory `out` exists in the clone.
 
 Five commands read what airwake has published, without the archive. Each needs a time; a place and a signal narrow it.
 

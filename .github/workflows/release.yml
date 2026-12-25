@@ -16,15 +16,16 @@ jobs:
       - run: go vet ./... && go test ./...
       - name: build
         run: |
-          mkdir out
+          # Outside the checkout: a new file inside it would stamp the later binaries as modified.
+          out=$RUNNER_TEMP/out; mkdir "$out"
           for t in linux/amd64 linux/arm64 darwin/amd64 darwin/arm64 windows/amd64 windows/arm64; do
             os=${t%/*} arch=${t#*/} ext=
             [ "$os" = windows ] && ext=.exe
             CGO_ENABLED=0 GOOS=$os GOARCH=$arch go build -trimpath -ldflags "-s -w" \
-              -o "out/airwake-$os-$arch$ext" ./cmd/airwake
+              -o "$out/airwake-$os-$arch$ext" ./cmd/airwake
           done
-          cd out && sha256sum airwake-* > sha256sums.txt
+          cd "$out" && sha256sum airwake-* > sha256sums.txt
       - name: publish
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" out/* --title "$GITHUB_REF_NAME" --generate-notes --notes "Built with $(go version)."
+        run: gh release create "$GITHUB_REF_NAME" "$RUNNER_TEMP"/out/* --title "$GITHUB_REF_NAME" --generate-notes --notes "Built with $(go version)."
