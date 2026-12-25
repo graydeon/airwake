@@ -1,8 +1,12 @@
 # airwake
 
-airwake reads the open history of aircraft flights and publishes a record of what it finds: GPS interference first, other patterns later. Each finding is one line that anyone can check against the public archive with the same tool. It is built to be driven by agents through its command line.
+airwake shows where and when aircraft had trouble with GPS. Aircraft broadcast their own position, taken from GPS. Where GPS is jammed, several aircraft at once stop sending it or say it is poor; where it is faked, they broadcast places they are not. airwake looks for this in the public archive of aircraft flights and publishes what it finds, one line for each place and hour, for 2025 and 2026:
 
-Built so far: a reader that streams one archive day, a detector of GPS interference with three signals, and five commands that ask the published record, which covers 2025 and 2026.
+    2026-09-23T07Z N34W118 gps-lost 14 14 899129,a03235,a11d47,...
+
+On 23 September 2026, in the hour from 07:00 UTC, over the Mojave Desert in California, 14 aircraft stopped broadcasting a position: all 14 that could have shown it. The FAA had announced a GPS test there for those hours. Most findings are not tests: on 2026-12-21 nearly all lay between the Baltic and the Black Sea, and from the eastern Mediterranean to the Gulf.
+
+It is for anyone who wants to know where and when GPS failed aircraft, and to check the evidence: the same tool makes each line again from the archive. A quiet place in the record is not proof that GPS worked there. It also lists flights that circled high over one place. It is a command line program, built to be driven by agents as well as people.
 
 ## How well it works
 
@@ -52,7 +56,7 @@ The release files can be built again bit for bit: a fresh clone of the tag, the 
 
 ## Check one finding yourself
 
-This makes the same finding again from the source: it streams the archive day 2026-09-23 from adsb.lol, 3.9 GB, through the detector. Nothing is kept but five text files in `out`. It needs `curl` and a shell that expands `{aa,ab}` (bash or zsh), and took 2 minutes on 4 cores.
+This makes the same finding again from the source: it streams the archive day 2026-09-23 from adsb.lol, 3.9 GB, through the detector. Nothing is kept but five text files in `out`. It needs `curl` and a shell that expands `{aa,ab}` (bash or zsh), and took 2 minutes on 4 cores, 5 on 3 busy ones.
 
     curl -sSfL --fail-early https://github.com/adsblol/globe_history_2026/releases/download/v2026.09.23-planes-readsb-prod-0/v2026.09.23-planes-readsb-prod-0.tar.{aa,ab} | airwake day out && grep '^2026-09-23T07Z N34W118 gps-lost' out/findings.txt
 
@@ -118,6 +122,8 @@ Days are fetched from the release `days-YEAR` when first asked for, about 10 MB 
 There is no command that follows one aircraft. `flights.txt`, described below, does hold every aircraft's legs by ICAO hex, as the archive itself does.
 
 ## Read a day
+
+The next two commands read one archive day from standard input: the parts of one release of [globe_history_2026](https://github.com/adsblol/globe_history_2026/releases), 3 to 4 GB, downloaded first as here or streamed as [above](#check-one-finding-yourself).
 
     cat v2026.12.21-planes-readsb-prod-0.tar.a? | airwake health
 
