@@ -162,3 +162,19 @@ func TestSquareNotOnGrid(t *testing.T) {
 		}
 	}
 }
+
+// Longitude 180 is the meridian of -180, and the pole lies in the last square.
+func TestEdgeOfTheMap(t *testing.T) {
+	const w180, pole = "2026-09-10T14Z N52W180 gps-low 2 30 706064,706132\n", "2026-09-10T14Z N88E010 gps-low 2 30 706064,706132\n"
+	serveDays(t, map[string][2]string{"2026-09-10": {"aircraft=7", w180 + pole}})
+	for at, want := range map[string]string{"52,180": w180, "52,-180": w180, "52,180,10": w180, "90,10": pole} {
+		if out, err := ask("find 2026-09-10 " + at); out != want || err != nil {
+			t.Errorf("%s: printed %q, err %v", at, out, err)
+		}
+	}
+	for _, at := range []string{"nan,nan", "52,nan", "52,10,nan", "52,10,-5"} {
+		if _, err := ask("find 2026-09-10 " + at); err == nil {
+			t.Errorf("%s: no error", at)
+		}
+	}
+}

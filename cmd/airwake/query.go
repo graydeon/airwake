@@ -110,6 +110,16 @@ func span(s string) (lo, hi string, err error) {
 	return "", "", fmt.Errorf("%q is not a time, a square (N54E022), a place (LAT,LON or LAT,LON,MILES) or a signal", s)
 }
 
+// squareOf names the square holding a point. Longitude 180 is the meridian of
+// -180, and the pole belongs to the square south of it.
+func squareOf(lat, lon float64) string {
+	even := func(x float64) int { return 2 * int(math.Floor(x/2)) }
+	if lon == 180 {
+		lon = -180
+	}
+	return gps.Cell{Lat: min(even(lat), 88), Lon: even(lon)}.String()
+}
+
 // around gives the squares of "LAT,LON" (the one holding the point) or
 // "LAT,LON,MILES" (those whose centre is within that many nautical miles, and
 // the one holding the point).
@@ -122,11 +132,11 @@ func around(s string) (map[string]bool, error) {
 		}
 		v = append(v, x)
 	}
-	if len(v) < 2 || len(v) > 3 || math.Abs(v[0]) > 90 || math.Abs(v[1]) > 180 {
+	// Written so that NaN is refused too.
+	if len(v) < 2 || len(v) > 3 || !(math.Abs(v[0]) <= 90 && math.Abs(v[1]) <= 180) || len(v) == 3 && !(v[2] >= 0) {
 		return nil, fmt.Errorf("%q: want LAT,LON or LAT,LON,MILES", s)
 	}
-	even := func(x float64) int { return 2 * int(math.Floor(x/2)) }
-	set := map[string]bool{gps.Cell{Lat: even(v[0]), Lon: even(v[1])}.String(): true}
+	set := map[string]bool{squareOf(v[0], v[1]): true}
 	if len(v) == 3 {
 		rad := func(d float64) float64 { return d * math.Pi / 180 }
 		for lat := -90; lat < 90; lat += 2 {
@@ -454,8 +464,7 @@ func (s *store) eachOrbit(q question, fn func(l string, f []string, lat, lon, tu
 		if math.Abs(turns) < orbitTurns || top < orbitAlt || far > orbitFar || err1 != nil || err2 != nil {
 			return
 		}
-		even := func(x float64) int { return 2 * int(math.Floor(x/2)) }
-		if q.where == nil || q.where[gps.Cell{Lat: even(lat), Lon: even(lon)}.String()] {
+		if q.where == nil || q.where[squareOf(lat, lon)] {
 			fn(l, f, lat, lon, math.Abs(turns))
 		}
 	}})
