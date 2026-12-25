@@ -45,6 +45,8 @@ N34W118 is the square that holds the site of FAA test CHLKCA-26-07, scheduled fo
 
 ## Ask the record
 
+Agents: `airwake guide` prints [a guide](cmd/airwake/guide.md) to what the record can answer, how to ask and how to read the answers.
+
 The program is one static binary and does not need AVX. Take the file for your system from the [latest release](https://github.com/graydeon/airwake/releases/latest) (Linux, macOS and Windows, on amd64 and arm64; `sha256sums.txt` lists their checksums), or build it with Go 1.27:
 
     CGO_ENABLED=0 go install ./cmd/airwake

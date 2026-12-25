@@ -2,12 +2,17 @@
 package main
 
 import (
+	_ "embed"
 	"fmt"
 	"io"
 	"os"
 )
 
-const usage = `usage: airwake health < day.tar
+//go:embed guide.md
+var guide string
+
+const usage = `usage: airwake guide
+       airwake health < day.tar
        airwake day DIR < day.tar
        airwake find WHEN [WHERE] [SIGNAL]
        airwake places WHEN [WHERE] [SIGNAL]
@@ -15,6 +20,8 @@ const usage = `usage: airwake health < day.tar
        airwake orbits WHEN [WHERE]
        airwake circled WHEN [WHERE]
 
+guide   print the guide for agents: what the record can answer, how to ask,
+        and how to read the answers
 health  read one adsb.lol globe_history day and print one line:
         day, aircraft, points, points with a detail object, unreadable files
 day     also look for GPS interference, and write findings.txt, evidence.txt, flights.txt,
@@ -53,6 +60,8 @@ there is not the same as nothing there.
 func main() {
 	var err error
 	switch args := os.Args[1:]; {
+	case len(args) == 1 && args[0] == "guide":
+		fmt.Print(guide)
 	case len(args) == 1 && args[0] == "health":
 		err = health(os.Stdin, os.Stdout, os.Stderr)
 	case len(args) == 2 && args[0] == "day":

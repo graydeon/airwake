@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -48,6 +49,15 @@ func TestDay(t *testing.T) {
 	for _, name := range []string{"findings.txt", "evidence.txt", "cells.txt", "flights.txt"} {
 		if st, err := os.Stat(filepath.Join(dir, name)); err != nil || st.Size() == 0 {
 			t.Errorf("%s: %v", name, err)
+		}
+	}
+}
+
+// The guide must name every command and signal the program takes.
+func TestGuide(t *testing.T) {
+	for _, w := range []string{"airwake places", "airwake find", "airwake look", "airwake orbits", "airwake circled", "airwake day", "gps-lost", "gps-low", "gps-false", "AIRWAKE_DAYS"} {
+		if !strings.Contains(guide, w) {
+			t.Errorf("guide does not mention %q", w)
 		}
 	}
 }
