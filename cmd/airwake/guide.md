@@ -26,7 +26,7 @@ It does not answer:
    |---|---|
    | 0 | every day asked for has a full result |
    | 3 | the answer is printed, but some day has no full result |
-   | 1 | no answer: bad argument, no record for that year, or no network |
+   | 1 | no answer, or not all of it: bad argument, no record for that year, no network, or a full disk |
    | 2 | wrong usage |
 
    Standard error names the days:
