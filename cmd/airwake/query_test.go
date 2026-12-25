@@ -201,3 +201,17 @@ func TestSecondArgumentOfAKind(t *testing.T) {
 		}
 	}
 }
+
+// A day republished after the list of days was fetched is read, not refused.
+func TestDayRepublished(t *testing.T) {
+	const old, now = "2026-09-10T14Z N52E010 gps-low 2 30 706064,706132\n", "2026-09-10T14Z N52E010 gps-low 3 30 706064,706132,706133\n"
+	days := map[string][2]string{"2026-09-09": {"aircraft=7", ""}, "2026-09-10": {"aircraft=7", old}}
+	serveDays(t, days)
+	if _, err := ask("find 2026-09-09"); err != nil {
+		t.Fatal(err)
+	}
+	days["2026-09-10"] = [2]string{"aircraft=8", now}
+	if out, err := ask("find 2026-09-09..2026-09-10"); out != now || err != nil {
+		t.Errorf("printed %q, err %v", out, err)
+	}
+}

@@ -281,14 +281,32 @@ func (s *store) fetch1(name, to string, window time.Duration, least int) (err er
 	return os.Rename(part, to)
 }
 
+// day gives the health line of a day, or "" if the record does not list it, and
+// the path of its results if it has any.
+func (s *store) day(day string) (line, p string, err error) {
+	for _, age := range []time.Duration{time.Hour, 0} {
+		if line, err = s.line(day, age); err != nil {
+			return "", "", err
+		}
+		if f := strings.Fields(line); len(f) < 2 || f[1] != "ok" && f[1] != "thin" {
+			return line, "", nil
+		}
+		if p, err = s.archive(day, line); !errors.Is(err, errOther) {
+			break
+		}
+		delete(s.health, day[:4]) // the day may have been published again since the list was fetched
+	}
+	return line, p, err
+}
+
 // line gives the health line of a day, or "" if the record does not list it.
-// health.txt is fetched again when the copy is over an hour old.
-func (s *store) line(day string) (string, error) {
+// health.txt is fetched again when the copy is older than age.
+func (s *store) line(day string, age time.Duration) (string, error) {
 	year := day[:4]
 	if s.health[year] == nil {
 		p := filepath.Join(s.dir, year, "health.txt")
 		st, err := os.Stat(p)
-		if err != nil || time.Since(st.ModTime()) > time.Hour {
+		if err != nil || time.Since(st.ModTime()) > age {
 			if ferr := s.fetch("days-"+year+"/health.txt", p); ferr != nil {
 				if err != nil {
 					return "", fmt.Errorf("no list of days for %s: %w", year, ferr)
@@ -310,6 +328,8 @@ func (s *store) line(day string) (string, error) {
 	return s.health[year][day], nil
 }
 
+var errOther = errors.New("not the day in the list")
+
 // archive gives the path of a day's results, fetching them if the local copy
 // is missing or was made from another health line (an older engine, say).
 func (s *store) archive(day, line string) (string, error) {
@@ -328,7 +348,7 @@ func (s *store) archive(day, line string) (string, error) {
 		return "", fmt.Errorf("%s: %w", p, err)
 	}
 	if f := strings.Fields(line); len(f) < 6 || inner != day+" "+strings.Join(f[5:], " ") {
-		return "", fmt.Errorf("%s holds %q, but the list of days says %q", p, inner, line)
+		return "", fmt.Errorf("%s holds %q, but the list of days says %q: %w", p, inner, line, errOther)
 	}
 	return p, os.WriteFile(p+".line", []byte(line), 0o666)
 }
@@ -376,7 +396,7 @@ func (s *store) each(q question, fns map[string]func(string)) error {
 	engines, gaps := map[string]int{}, map[string][]string{}
 	for t := first; !t.After(last); t = t.AddDate(0, 0, 1) {
 		day := t.Format("2006-01-02")
-		line, err := s.line(day)
+		line, p, err := s.day(day)
 		if err != nil {
 			return err
 		}
@@ -388,11 +408,7 @@ func (s *store) each(q question, fns map[string]func(string)) error {
 		if f[1] != "ok" && f[1] != "thin" {
 			continue
 		}
-		p, err := s.archive(day, line)
-		if err == nil {
-			err = readDay(p, fns)
-		}
-		if err != nil {
+		if err := readDay(p, fns); err != nil {
 			return err
 		}
 		read++
@@ -613,7 +629,7 @@ func look(s *store, q question, out io.Writer) error {
 	if q.lo != q.hi || len(q.where) != 1 {
 		return errors.New("look wants one hour and one square: airwake look 2026-09-10T14 N22E054")
 	}
-	line, err := s.line(q.lo[:10])
+	line, _, err := s.day(q.lo[:10])
 	if err != nil {
 		return err
 	}
