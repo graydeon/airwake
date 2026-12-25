@@ -165,3 +165,41 @@ func TestFetchSaysItStalled(t *testing.T) {
 		t.Fatalf("err %v", err)
 	}
 }
+
+// Two airwakes may fetch the same file at once. Neither may touch what the
+// other has written so far.
+func TestFetchTwiceAtOnce(t *testing.T) {
+	half := make(chan bool)
+	s := tryServer(t, func(n int, w http.ResponseWriter, r *http.Request) {
+		w.Write(bytes.Repeat([]byte{byte('0' + n)}, 500))
+		w.(http.Flusher).Flush()
+		if n == 1 {
+			half <- true
+			<-half
+		}
+		w.Write(bytes.Repeat([]byte{byte('0' + n)}, 500))
+	})
+	hurry = 10 * time.Second
+	dir := t.TempDir()
+	to := filepath.Join(dir, "day")
+	old := filepath.Join(dir, "day.killed.part")
+	os.WriteFile(old, nil, 0o666)
+	os.Chtimes(old, time.Time{}, time.Now().Add(-2*time.Hour))
+	first := make(chan error)
+	go func() { first <- s.fetch("day", to) }()
+	<-half
+	second := &store{url: s.url, log: io.Discard}
+	if err := second.fetch("day", to); err != nil {
+		t.Fatal(err)
+	}
+	half <- true
+	if err := <-first; err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := os.ReadFile(to); !bytes.Equal(got, bytes.Repeat([]byte("1"), 1000)) {
+		t.Errorf("the first download was changed: %d bytes, %.10q...", len(got), got)
+	}
+	if left, _ := filepath.Glob(filepath.Join(dir, "*.part")); len(left) > 0 {
+		t.Errorf("left behind: %q", left)
+	}
+}

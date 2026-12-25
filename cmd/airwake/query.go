@@ -5,6 +5,7 @@ import (
 	"bufio"
 	"compress/gzip"
 	"context"
+	"crypto/rand"
 	_ "embed"
 	"errors"
 	"fmt"
@@ -211,7 +212,16 @@ func (s *store) fetch1(name, to string, window time.Duration, least int) (err er
 	if err := os.MkdirAll(filepath.Dir(to), 0o777); err != nil {
 		return err
 	}
-	f, err := os.Create(to + ".part")
+	// A name of its own: another airwake may be fetching the same file. One
+	// that was killed leaves its part behind.
+	parts, _ := filepath.Glob(to + ".*.part")
+	for _, p := range parts {
+		if st, err := os.Stat(p); err == nil && time.Since(st.ModTime()) > time.Hour {
+			os.Remove(p)
+		}
+	}
+	part := to + "." + rand.Text() + ".part"
+	f, err := os.Create(part)
 	if err != nil {
 		return err
 	}
@@ -231,10 +241,10 @@ func (s *store) fetch1(name, to string, window time.Duration, least int) (err er
 		err = cerr
 	}
 	if err != nil {
-		os.Remove(to + ".part")
+		os.Remove(part)
 		return err
 	}
-	return os.Rename(to+".part", to)
+	return os.Rename(part, to)
 }
 
 // line gives the health line of a day, or "" if the record does not list it.
