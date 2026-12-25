@@ -178,3 +178,14 @@ func TestEdgeOfTheMap(t *testing.T) {
 		}
 	}
 }
+
+// Hours are printed with a Z, so a range of two of them must be taken.
+func TestRangeOfPrintedHours(t *testing.T) {
+	const l = "2026-09-10T14Z N52E010 gps-low 2 30 706064,706132\n"
+	serveDays(t, map[string][2]string{"2026-09-10": {"aircraft=7", l}})
+	for _, when := range []string{"2026-09-10T14Z..2026-09-10T15Z", "2026-09-10T14Z..2026-09-10T15", "2026-09-10T14..2026-09-10T15Z"} {
+		if out, err := ask("find " + when); out != l || err != nil {
+			t.Errorf("%s: printed %q, err %v", when, out, err)
+		}
+	}
+}

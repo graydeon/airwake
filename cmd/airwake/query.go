@@ -61,11 +61,11 @@ func parse(args []string) (q question, err error) {
 				return q, err
 			}
 		default:
-			from, to, ranged := strings.Cut(strings.TrimSuffix(a, "Z"), "..")
+			from, to, ranged := strings.Cut(a, "..")
 			if !ranged {
 				to = from
 			}
-			if q.lo, _, err = span(from); err != nil {
+			if q.lo, _, err = span(strings.TrimSuffix(from, "Z")); err != nil {
 				return q, err
 			}
 			if _, q.hi, err = span(strings.TrimSuffix(to, "Z")); err != nil {
