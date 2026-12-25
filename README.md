@@ -92,7 +92,7 @@ Five commands read what airwake has published, without the archive. Each needs a
 
 - **`orbits`** prints the lines of `flights.txt`, described below, for legs that circled high up: at least 10 full turns, 10,000 ft or more at the top, and never over 40 nautical miles from the first point. It takes a time and a place, no signal. The time is matched against the leg's first hour and the place against the square of its first point. Each line ends with one more field, the operator, as `Pol:Phoenix_Police_Dept`, or `-` when it is not known.
 
-  One week, 2026-12-15 to 21, gave 240 legs. Most are military trainers (T-6, T-38, Hawk) and parachute aircraft. The rest include King Air 350s, PC-12s and Bayraktar TB2s that circle the same place day after day. The rule does not tell these apart; the type and `mil` fields do. A leg that flies more than 40 nautical miles to its station before circling is not found.
+  One week, 2026-12-15 to 21, gave 221 legs. Most are military trainers (T-6, T-38, Hawk) and parachute aircraft. The rest include King Air 350s, PC-12s and Bayraktar TB2s that circle the same place day after day. The rule does not tell these apart; the type and `mil` fields do. A leg that flies more than 40 nautical miles to its station before circling is not found.
 
 - **`circled`** groups the orbits by place, the first point rounded to a tenth of a degree, and prints one line per place, most days first:
 
@@ -104,7 +104,7 @@ Five commands read what airwake has published, without the archive. Each needs a
 
   That also keeps parachute aircraft and gliders. Days made before 2026-12-25 counted the noise of hovering helicopters and tethered balloons as turns, and took one wrong altitude report as the top.
 
-Operators come from [plane-alert-db](https://github.com/sdr-enthusiasts/plane-alert-db), a public list under the Open Database License, and only for aircraft it marks as military (`Mil`), government (`Gov`) or police (`Pol`): about 13,000 aircraft. Its civil rows, which include private owners, are not used. The list is built into the program as `cmd/airwake/operators.txt`; `operators/update` rewrites it. It named the operator of 263 of the 779 orbits in the first 22 days of December 2026. No name does not mean a private aircraft.
+Operators come from [plane-alert-db](https://github.com/sdr-enthusiasts/plane-alert-db), a public list under the Open Database License, and only for aircraft it marks as military (`Mil`), government (`Gov`) or police (`Pol`): about 13,000 aircraft. Its civil rows, which include private owners, are not used. The list is built into the program as `cmd/airwake/operators.txt`; `operators/update` rewrites it. It named the operator of 251 of the 732 orbits in the first 22 days of December 2026. No name does not mean a private aircraft.
 
 Standard error says which days were read and by which engine:
 
@@ -135,7 +135,7 @@ Places are 2 degree squares named by their south-west corner: `N54E022` is 54 to
 
 **`findings.txt`**: one line per square, hour and signal where at least 2 aircraft were hit.
 
-    2026-12-21T16Z N58E024 gps-lost 2 3 151e7a,781225
+    2026-12-21T16Z N58E024 gps-lost 8 10 151e20,151e7a,152069,461f5b,780450,781225,7815d9,7824fa
 
 | Field | Meaning |
 |---|---|
@@ -146,7 +146,7 @@ Places are 2 degree squares named by their south-west corner: `N54E022` is 54 to
 | 5 | aircraft that could have shown the signal: field 5 (`gps-lost`), 7 (`gps-low`) or 3 (`gps-false`) of `cells.txt` |
 | 6 | ICAO hex of the aircraft hit |
 
-**`evidence.txt`**: every archive point of those aircraft from 60 seconds before to 60 seconds after what was seen, sorted by aircraft and time. To see the evidence of a finding, take its aircraft around its hour:
+**`evidence.txt`**: every archive point of those aircraft from 60 seconds before to 60 seconds after what was seen, sorted by aircraft and time. To see the evidence of a finding, take its aircraft around its hour, here two of the eight:
 
     grep -E '^(151e7a|781225) 2026-12-21T1[567]' out/evidence.txt
 
