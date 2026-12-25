@@ -50,7 +50,12 @@ func parse(args []string) (q question, err error) {
 	for _, a := range args {
 		switch {
 		case a == "gps-lost" || a == "gps-low" || a == "gps-false":
+			if q.signal != "" {
+				return q, fmt.Errorf("one signal at a time, not %s and %s; leave it out for all", q.signal, a)
+			}
 			q.signal = a
+		case q.where != nil && (squareRE.MatchString(a) || strings.Contains(a, ",")):
+			return q, fmt.Errorf("%q is a second place; ask one at a time, or LAT,LON,MILES for an area", a)
 		case squareRE.MatchString(a):
 			if !onGrid(a) {
 				return q, fmt.Errorf("%s is not a square of the record: they start at even degrees, S90 to N88 and W180 to E178; for the square holding a point, write LAT,LON", a)
@@ -60,6 +65,8 @@ func parse(args []string) (q question, err error) {
 			if q.where, err = around(a); err != nil {
 				return q, err
 			}
+		case q.lo != "":
+			return q, fmt.Errorf("%q is a second time; write a range as FROM..TO", a)
 		default:
 			from, to, ranged := strings.Cut(a, "..")
 			if !ranged {

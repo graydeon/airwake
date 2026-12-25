@@ -189,3 +189,15 @@ func TestRangeOfPrintedHours(t *testing.T) {
 		}
 	}
 }
+
+// An argument that would be dropped is refused, so the answer is never to
+// another question than the one asked.
+func TestSecondArgumentOfAKind(t *testing.T) {
+	serveDays(t, map[string][2]string{"2026-09-09": {"aircraft=7", ""}, "2026-09-10": {"aircraft=7", ""}})
+	for _, args := range []string{"find 2026-09-09 2026-09-10", "find 2026-09-10 N22E054 N58E024", "find 2026-09-10 N22E054 59,24",
+		"find 2026-09-10 gps-low gps-lost", "orbits 2026-09-10 gps-low", "circled 2026-09-10 gps-low", "look 2026-09-10T14 N22E054 gps-low"} {
+		if out, err := ask(args); err == nil {
+			t.Errorf("%s: no error, printed %q", args, out)
+		}
+	}
+}

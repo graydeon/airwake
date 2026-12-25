@@ -94,6 +94,9 @@ func query(cmd string, args []string, out, log io.Writer) error {
 	if err != nil {
 		return err
 	}
+	if q.signal != "" && cmd != "find" && cmd != "places" {
+		return fmt.Errorf("%s takes no signal", cmd)
+	}
 	s, err := open(log)
 	if err != nil {
 		return err
