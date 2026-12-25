@@ -153,14 +153,15 @@ func open(log io.Writer) (*store, error) {
 	return s, nil
 }
 
-// fetch downloads a file of the record, trying four times. Some connections
-// to GitHub crawl for as long as they live while a new one is fast, so the
-// first three tries are given up when hurry brings less than 1 MB. The last
-// takes any speed, for slow lines, but not patience without a byte.
+// fetch downloads a file of the record, trying six times, each from the first
+// byte. Some connections to GitHub crawl for as long as they live while a new
+// one is fast, so the first three tries are given up when hurry brings less
+// than 1 MB. The others take any speed, for slow lines, but not patience
+// without a byte.
 func (s *store) fetch(name, to string) (err error) {
-	for try := 0; try < 4; try++ {
+	for try := 0; try < 6; try++ {
 		window, least := hurry, 1<<20
-		if try == 3 {
+		if try >= 3 {
 			window, least = patience, 1
 		}
 		if err = s.fetch1(name, to, window, least); err == nil || errors.Is(err, errGone) {

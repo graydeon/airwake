@@ -7,6 +7,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"sync"
 	"testing"
 	"time"
 )
@@ -73,5 +74,52 @@ func TestFetchOnSlowLine(t *testing.T) {
 	}
 	if got, _ := os.ReadFile(to); !bytes.Equal(got, want) {
 		t.Fatalf("got %d bytes, want %d", len(got), len(want))
+	}
+}
+
+// tryServer answers try n (from 1) with fn and gives a store that asks it.
+func tryServer(t *testing.T, fn func(n int, w http.ResponseWriter, r *http.Request)) *store {
+	t.Helper()
+	var mu sync.Mutex
+	tries := 0
+	srv := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		mu.Lock()
+		tries++
+		n := tries
+		mu.Unlock()
+		fn(n, w, r)
+	}))
+	srv.EnableHTTP2 = true
+	srv.StartTLS()
+	client, h, p := http.DefaultClient, hurry, patience
+	http.DefaultClient, hurry, patience = srv.Client(), 50*time.Millisecond, 500*time.Millisecond
+	t.Cleanup(func() {
+		srv.Close()
+		http.DefaultClient, hurry, patience = client, h, p
+	})
+	return &store{url: srv.URL, log: io.Discard}
+}
+
+// On a slow line the hurried tries are always lost, so a dropped connection
+// after them must not be the end. Every try starts at the first byte: here the
+// file on the server differs each time, and one whole version must arrive.
+func TestFetchDropOnSlowLine(t *testing.T) {
+	s := tryServer(t, func(n int, w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Length", "1000")
+		for i := 0; i < 10 && r.Context().Err() == nil; i++ {
+			if n < 6 && i == 8 {
+				panic(http.ErrAbortHandler)
+			}
+			w.Write(bytes.Repeat([]byte{byte('0' + n)}, 100))
+			w.(http.Flusher).Flush()
+			time.Sleep(20 * time.Millisecond)
+		}
+	})
+	to := filepath.Join(t.TempDir(), "day")
+	if err := s.fetch("day", to); err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := os.ReadFile(to); !bytes.Equal(got, bytes.Repeat([]byte("6"), 1000)) {
+		t.Fatalf("got %d bytes: %.20q...", len(got), got)
 	}
 }
