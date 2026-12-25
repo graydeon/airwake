@@ -123,3 +123,35 @@ func TestFetchDropOnSlowLine(t *testing.T) {
 		t.Fatalf("got %d bytes: %.20q...", len(got), got)
 	}
 }
+
+// A crawl belongs to the connection, so no two tries may share one, even when
+// something else still keeps it busy.
+func TestFetchNewConnectionEachTry(t *testing.T) {
+	seen := map[string]bool{}
+	busy := make(chan bool)
+	s := tryServer(t, func(n int, w http.ResponseWriter, r *http.Request) {
+		if n == 1 {
+			w.(http.Flusher).Flush()
+			<-busy
+			return
+		}
+		if n > 2 && seen[r.RemoteAddr] {
+			t.Errorf("try %d went down a connection already given up", n-1)
+		}
+		seen[r.RemoteAddr] = true
+		if n < 4 {
+			<-r.Context().Done()
+			return
+		}
+		w.Write([]byte("day"))
+	})
+	resp, err := http.Get(s.url)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	defer close(busy)
+	if err := s.fetch("day", filepath.Join(t.TempDir(), "day")); err != nil {
+		t.Fatal(err)
+	}
+}

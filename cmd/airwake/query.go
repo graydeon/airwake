@@ -167,10 +167,20 @@ func (s *store) fetch(name, to string) (err error) {
 		if err = s.fetch1(name, to, window, least); err == nil || errors.Is(err, errGone) {
 			break
 		}
-		// HTTP/2 would send the next try down the same connection.
-		http.DefaultClient.CloseIdleConnections()
+		// HTTP/2 would send the next try down the same connection. Closing the
+		// idle ones is not enough: the one just given up can still count as busy.
+		http.DefaultClient = freshClient()
 	}
 	return err
+}
+
+// freshClient is the default client with no connections yet.
+func freshClient() *http.Client {
+	t, ok := http.DefaultClient.Transport.(*http.Transport)
+	if !ok {
+		t = http.DefaultTransport.(*http.Transport)
+	}
+	return &http.Client{Transport: t.Clone()}
 }
 
 var hurry, patience = 10 * time.Second, 30 * time.Second
