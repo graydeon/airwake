@@ -2,3 +2,5 @@
 # days/pick passes these over and takes the day's other series, if it has one.
 2026-04-30 prod-0 invalid tar header where part .aa joins .ab, twice, 2026-12-23
 2026-05-04 prod-0 invalid tar header where part .aa joins .ab, twice, 2026-12-23
+2025-10-15 prod-0 engine failed where part .aa joins .ab, three times, 2026-12-24
+2025-12-22 prod-0 engine failed where part .aa joins .ab, three times, 2026-12-24
