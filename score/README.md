@@ -14,9 +14,11 @@ Needs Python 3 and nothing else. The last argument picks the windows by the star
 | November 2026 | `c2375eb1eae8` | 25 of 153, 16.3% | 27 of 452, 6.0% | fail, original marks | [results/2026-11.txt](results/2026-11.txt) |
 | September 2026 | `d09a6901d8cc` | 19 of 160, 11.9% | 3 of 393, 0.8% | pass, marks as replaced | [results/2026-09.txt](results/2026-09.txt) |
 
+The days published now, engine `177278abd00f`, give the September output again line for line, except the line that names the engine (run on 2026-12-25). That is a check that later changes did not move it, not a new score.
+
 September was scored once, on 2026-12-22, on days nobody had opened (2026-08-18 to 2026-10-14), with the detector and scorer of commit 15bab96 fixed beforehand. Windows were flagged 15.6 times as often as controls.
 
-What the pass shows: a flag is rarely a false alarm. What it does not show: that most tests are caught. September would have failed the original 70% mark, as November did. The 19 flagged windows come from 6 of 27 tests, 12 of them from two tests (CHLKCA and PMSRCA), and 4 rest on a single finding. Whether the quiet tests transmitted is unknown.
+What the pass shows: on these test ranges, a flag is far more common when a test is scheduled. What it does not show: that most tests are caught. September would have failed the original 70% mark, as November did. The 19 flagged windows come from 6 of 27 tests, 12 of them from two tests (CHLKCA and PMSRCA), and 4 rest on a single finding. Whether the quiet tests transmitted is unknown.
 
 Those days have now been seen, so neither period can be scored again.
 

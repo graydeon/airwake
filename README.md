@@ -1,12 +1,24 @@
 # airwake
 
-airwake shows where and when aircraft had trouble with GPS. Aircraft broadcast their own position, taken from GPS. Where GPS is jammed, several aircraft at once stop sending it or say it is poor; where it is faked, they broadcast places they are not. airwake looks for this in the public archive of aircraft flights and publishes what it finds, one line for each place and hour, for 2025 and 2026:
+airwake is a record of where and when aircraft had trouble with GPS, hour by hour for 2025 and 2026, and a command line tool to ask it. Every finding names the aircraft and keeps the evidence, so you can check it or make it again from the public flight archive.
 
-    2026-09-23T07Z N34W118 gps-lost 14 14 899129,a03235,a11d47,...
+It is for people who must say what happened to GPS at a place and hour, and show why they think so: researchers, reporters, pilots looking back at a flight.
 
-On 23 September 2026, in the hour from 07:00 UTC, over the Mojave Desert in California, 14 aircraft stopped broadcasting a position: all 14 that could have shown it. The FAA had announced a GPS test there for those hours. Most findings are not tests: on 2026-12-21 nearly all lay between the Baltic and the Black Sea, and from the eastern Mediterranean to the Gulf.
+![Terminal: airwake finds 14 aircraft that stopped sending a position over the Mojave Desert, then shows one of them going silent twice while receivers on the ground still measure it](docs/demo.gif)
 
-It is for anyone who wants to know where and when GPS failed aircraft, and to check the evidence: the same tool makes each line again from the archive. A quiet place in the record is not proof that GPS worked there. It also lists flights that circled high over one place. It is a command line program, built to be driven by agents as well as people.
+<sub>Real output, with the day already downloaded. Contains information from [adsb.lol](https://adsb.lol) `globe_history`, made available under the [ODbL](https://opendatacommons.org/licenses/odbl/1-0/).</sub>
+
+Install on Linux amd64 ([other systems](#install)), then ask for that finding:
+
+    curl -sSfLo airwake https://github.com/graydeon/airwake/releases/latest/download/airwake-linux-amd64
+    chmod +x airwake && sudo mv airwake /usr/local/bin/
+    airwake find 2026-09-23T07 N34W118 gps-lost
+
+For a map of a day, use [GPSJAM](https://gpsjam.org). For what else exists, see [Similar tools](#similar-tools).
+
+Aircraft broadcast their own position, taken from GPS. Where GPS is jammed, several aircraft at once stop sending it or say it is poor; where it is faked, they broadcast places they are not. airwake looks for this in the archive of [adsb.lol](https://adsb.lol) and publishes one line for each place, hour and signal. A finding is a candidate to check, not proof of jamming, and a quiet place in the record is not proof that GPS worked there. It is not live: a day appears a few days after it ends.
+
+The archive has nothing usable for 2025-05-28 to 2025-06-10 and for 2026-05-06, so those days are missing. A few others are marked `thin`, and the tool says so when you ask for them.
 
 ## How well it works
 
@@ -14,33 +26,47 @@ It was scored against GPS interference tests the FAA announced in advance, on 58
 
 | | Flagged |
 |---|---|
-| Scheduled FAA test windows | **19 of 160** (11.9%) |
+| Scheduled FAA test windows | 19 of 160 (11.9%) |
 | Controls: the same places and hours 7 and 14 days before and after, with no test scheduled | 3 of 393 (0.8%) |
 
-A test window was flagged 15.6 times as often as a control. So a finding is rarely a false alarm, and most scheduled tests leave no finding. Read findings as candidates to check, and never read no finding as no interference.
+So on these test ranges a finding was 15.6 times as common when a test was scheduled, and most scheduled tests left no finding.
 
-**Method.** The truth is the FAA's flight advisories for GPS tests, parsed into [truth/](truth/README.md): one line per test window, with its centre, its radius at each height and its times. A window's area is every 2 degree square whose centre is inside the advisory's radius at 10,000 ft. It is flagged if `gps-lost` or `gps-low` has at least one finding in that area in its hours. A control that overlaps any other test is dropped. The whole rule, written before any finding was compared with a window, and the output with every window and control, are in [score/](score/README.md).
+**11.9% is not a detection rate.** An advisory says when GPS may fail. Whether the 141 quiet windows transmitted, and how strongly, is unknown, so nobody can say how many of them were missed.
 
-**Why 19 of 160 is not the share of interference caught.**
+**The pass mark was changed.** The first score, on November 2026, failed: 25 of 153 windows and 27 of 452 controls (6.0%), nearly all of those controls military aircraft turning hard. After seeing that, a rule was added that ignores reports after a hard turn, and the mark that asked for 70% of windows was replaced by the ratio to controls. September was then scored on days not used for either change. It would still have failed the 70% mark. Neither period can be scored again, because its days have been seen.
 
-- A schedule is not a transmission. An advisory says when GPS may fail. Whether the 141 quiet windows transmitted, and how strongly, is unknown, so 11.9% is a lower bound.
-- The hits are uneven: the 19 windows come from 6 of 27 tests, 12 of them from two tests in California, and 4 rest on a single finding.
+**Other limits.**
+
+- The hits are uneven: the 19 windows come from 6 of 27 tests, 12 of them from two tests in California, and 4 rest on a single finding. They are not 19 independent hits.
+- The truth is United States test ranges only. Findings elsewhere, and all of `gps-false`, have no score.
 - It needs aircraft. Only points at 10,000 ft and above count, and a finding needs 2 aircraft hit in the same square and hour.
 - `gps-lost` sees only aircraft that receivers on the ground measured, 1.4% to 1.9% of aircraft in those months. Where there are none it is blind; field 5 of `cells.txt` says so for each square and hour.
 - Places are 2 degree squares and times are hours. Nothing finer is claimed.
-- The truth is United States test ranges only. The findings elsewhere, and all of `gps-false`, have no score.
 
-**What was traded.** The thresholds give up catches to keep false alarms down. The first score, on November 2026, failed: 25 of 153 windows and 27 of 452 controls (6.0%), nearly all of those controls military aircraft turning hard. A rule that ignores reports after a hard turn was added, and the mark that asked for 70% of windows was replaced by the ratio to controls, both after seeing that result. September was then scored once, on days not used for either change. It would still have failed the 70% mark. Neither period can be scored again, because its days have been seen.
+**Method.** The truth is the FAA's flight advisories for GPS tests, parsed into [truth/](truth/README.md). A window's area is every 2 degree square whose centre is inside the advisory's radius at 10,000 ft. It is flagged if `gps-lost` or `gps-low` has at least one finding in that area in its hours. A control that overlaps any other test is dropped. The whole rule and the output with every window and control are in [score/](score/README.md).
+
+### Known faults
+
+The detector has these open faults, each shown on made-up tracks. How often they happen on real days has not been measured. Fixing them means making every published day again, so they are listed here until then. Read the evidence before you rely on one finding.
+
+- `gps-low` can be placed at a false position, if that is the first one the aircraft sent that day.
+- `gps-false` can be placed at the false position, if the aircraft's day starts with one or it was sent false positions for more than an hour.
+- `gps-lost` can come from a silence as short as 20 seconds, if the aircraft then flies below 10,000 ft.
+- `gps-false` can come from two single false points with a pause between them.
+- In `flights.txt`, a false first point spoils the miles and turns of its leg, and `orbits` and `circled` can miss it.
+
+## Similar tools
+
+- **[GPSJAM](https://gpsjam.org/faq)**: the place to look first. A daily map anyone can read, since February 2022. airwake adds the hour, the aircraft and the evidence.
+- **[Stanford GPS Lab](https://rfi.stanford.edu/)**: ahead on method. It is peer reviewed, estimates where events come from, treats spoofing separately, and offers [data and Python tools](https://rfi.stanford.edu/resources). Its data is CC BY-NC; airwake's is ODbL, which allows commercial use.
+- **[Flightradar24](https://www.flightradar24.com/blog/gps-jamming-map/)** and **[GPSwise](https://gpswise.aero)**: live maps that are easy to read. GPSwise also offers alerts and an API.
+- **[gps-quality-daily](https://github.com/s2underground/gps-quality-daily)**: also made from adsb.lol and also ODbL, with finer squares (0.5 degree) and the hours of each day marked. It gives counts, not which aircraft, and keeps 30 days; airwake names them, goes back to January 2025 and is scored against announced tests.
+- **[CTU aerojamming](https://aerojamming.fd.cvut.cz/help/)**: 5 minute steps, from receivers in Prague.
+- **[traffic](https://github.com/xoolive/traffic)**: the Python library to use if you want to write your own analysis of flight tracks.
 
 ## Install
 
-The program is one static binary and does not need AVX. On Linux amd64:
-
-    curl -sSfLo airwake https://github.com/graydeon/airwake/releases/latest/download/airwake-linux-amd64
-    chmod +x airwake
-    sudo mv airwake /usr/local/bin/
-
-The [latest release](https://github.com/graydeon/airwake/releases/latest) has files for Linux, macOS and Windows, on amd64 and arm64, and `sha256sums.txt` with their checksums. Or build it with Go 1.27 in a clone of this repository; it lands in `$(go env GOPATH)/bin`:
+The program is one static binary and does not need AVX. The lines for Linux amd64 are [at the top](#airwake). The [latest release](https://github.com/graydeon/airwake/releases/latest) has files for Linux, macOS and Windows, on amd64 and arm64, and `sha256sums.txt` with their checksums. Or build it with Go 1.27 in a clone of this repository; it lands in `$(go env GOPATH)/bin`:
 
     CGO_ENABLED=0 go install ./cmd/airwake
 
@@ -52,7 +78,7 @@ Then ask for one finding. This downloads one day of the published record, about 
 
 The fields are explained under [findings.txt](#find-gps-interference-in-a-day).
 
-The release files can be built again bit for bit: a fresh clone of the tag, the Go version named in the release notes and the build line of [release.yml](.github/workflows/release.yml) give the checksums in `sha256sums.txt`. v0.1.0 was built with Go 1.27.5, and only its Linux amd64 file comes out the same from a clean clone: the workflow then wrote its output inside the checkout, so the five files built after the first are stamped as modified. They match once a directory `out` exists in the clone.
+Since v0.2.0 the release files can be built again bit for bit: a fresh clone of the tag, the Go version named in the release notes and the build line of [release.yml](.github/workflows/release.yml) give the checksums in `sha256sums.txt`.
 
 ## Check one finding yourself
 
@@ -65,7 +91,7 @@ It prints the day's health line, then the finding:
     2026-09-23 aircraft=78642 points=108196418 detail=27062726 bad=0
     2026-09-23T07Z N34W118 gps-lost 14 14 899129,a03235,a11d47,a24508,a32bba,a32f71,a4ad27,a4c2f8,a7912a,a79ea8,a88b97,a8cec7,ac0bde,ad6bdc
 
-N34W118 is the square that holds the site of FAA test CHLKCA-26-07, scheduled for 06:01 to 13:00 UTC that day ([advisory](https://www.faasafety.gov/files/notices/2026/Sep/CHLKCA_36-07_GPS_Flight_Advisory.pdf)). In the hour from 07:00, 14 aircraft there stopped broadcasting a position while receivers on the ground still measured them: all 14 that could have shown it. The same area and hours 14 days before, 7 days after and 14 days after had no finding. The points behind the line are in `out/evidence.txt`.
+N34W118 is the square that holds the site of FAA test CHLKCA-26-07, scheduled for 06:01 to 13:00 UTC that day ([advisory](https://www.faasafety.gov/files/notices/2026/Sep/CHLKCA_36-07_GPS_Flight_Advisory.pdf); the file name says 36-07). In the hour from 07:00, 14 aircraft there stopped broadcasting a position while receivers on the ground still measured them: all 14 that could have shown it. The same area and hours 14 days before, 7 days after and 14 days after had no finding. The points behind the line are in `out/evidence.txt`.
 
 ## Ask the record
 
@@ -89,7 +115,7 @@ Five commands read what airwake has published, without the archive. Each needs a
 - **`find`** prints lines of `findings.txt`, described below.
 - **`places`** prints one line per square with a finding, most hours first:
 
-      N52E022 hours=151 seen=167 days=7 aircraft=520 first=2026-09-08T00Z last=2026-09-14T22Z
+      N52E022 hours=654 seen=719 days=30 aircraft=1212 first=2026-09-01T00Z last=2026-09-30T22Z
 
   `hours` had a finding, `seen` had any aircraft at 10,000 ft or above, `aircraft` counts different aircraft hit.
 - **`look`** prints the day's line of `health.txt` (`day`), the square's line of `cells.txt` (`cell`), its findings (`finding`) and the archive points behind them from the hour before to the hour after (`evidence`). A square with no aircraft says `not seen`, which is not the same as quiet.
@@ -106,14 +132,15 @@ Five commands read what airwake has published, without the archive. Each needs a
 
       airwake circled 2026-12 | awk -F'[ =]' '$7<=2 && $3>=3' | sort -t= -k5,5nr
 
-  That also keeps parachute aircraft and gliders. Days made before 2026-12-25 counted the noise of hovering helicopters and tethered balloons as turns, and took one wrong altitude report as the top.
+  That also keeps parachute aircraft and gliders.
 
 Operators come from [plane-alert-db](https://github.com/sdr-enthusiasts/plane-alert-db), a public list under the Open Database License, and only for aircraft it marks as military (`Mil`), government (`Gov`) or police (`Pol`): about 13,000 aircraft. Its civil rows, which include private owners, are not used. The list is built into the program as `cmd/airwake/operators.txt`; `operators/update` rewrites it. It named the operator of 251 of the 732 orbits in the first 22 days of December 2026. No name does not mean a private aircraft.
 
 Standard error says which days were read and by which engine:
 
-    days asked=5 read=2 engine d09a6901d8cc=2
-    notrun (not read): 2026-08-15..2026-08-17
+    days asked=3 read=2 engine 177278abd00f=2
+    noarchive (not read): 2026-05-06
+    thin (read, but not a quiet day): 2026-05-05 2026-05-07
 
 **Exit status 3** means the answer was printed, but a day asked for has no full result. Nothing found there is not the same as nothing there. Days of different engines were made by different versions of the detector; do not compare their counts.
 
@@ -179,7 +206,7 @@ A value the archive does not have is `-`. Flight numbers are left out, because f
 | 6 | hit by `gps-lost` |
 | 7 | with 2 or more `nic` values |
 | 8 | hit by `gps-low` |
-| 9 | hit by `gps-false`; days made before 2026-12-24 have no field 9 |
+| 9 | hit by `gps-false` |
 
 If field 5 is 0, `gps-lost` may have been blind there: the archive keeps `mlat` points only while an aircraft broadcasts no position, so they show that measuring works, but their absence proves nothing. If field 7 is 0 or 1, `gps-low` could not find anything.
 
@@ -206,6 +233,8 @@ A leg cut by midnight is two lines, one in each day. Many miles flown but never 
 
 ### The three signals
 
+This is what each is meant to do; [known faults](#known-faults) lists where it does not.
+
 All use only points at 10,000 ft and above, except that a good `nic` counts at any height.
 
 - `gps-lost`: the broadcast position stops for more than 60 seconds and less than 1 hour, then returns, with 3 or more `mlat` points in between. The aircraft counts in each square and hour that holds 3 or more of those points.
@@ -225,9 +254,7 @@ All use only points at 10,000 ft and above, except that a good `nic` counts at a
 
 So more `gps-lost` findings in autumn than in spring does not show more interference, and on some days the signal was close to blind. `gps-low` does not depend on this and stayed level all year, at 1,500 to 3,800 hits a day; use it for trends. The share itself mixes two things this check cannot separate: `mlat` points appear only while an aircraft sends no position, so both better coverage and more interference raise it. For one place and hour, field 5 of `cells.txt` says whether `gps-lost` could see.
 
-The thresholds were chosen on one day, 2026-12-21, before any comparison with the FAA test windows in `truth/`. The hard-turn rule came later. The first score, on November 2026, flagged 25 of 153 test windows, where 70% was needed, and 27 of 452 control periods, where under 5% was allowed. Nearly all of those control flags were military aircraft turning hard. The rule was then chosen on 2026-10-18 to 2026-12-14, so those days are practice and cannot be used for a score again. On them it leaves 21 windows and 6 controls flagged.
-
-The second score, on September 2026 (days 2026-08-18 to 2026-10-14, not opened before), passed the marks as replaced: 3 of 393 controls flagged, and 19 of 160 windows, 15.6 times as often. It would have failed the original 70% mark. The 19 windows come from 6 of 27 tests.
+The thresholds were chosen on one day, 2026-12-21, before any comparison with the FAA test windows in `truth/`. The hard-turn rule came later. It was chosen on 2026-10-18 to 2026-12-14, so those days are practice and cannot be used for a score again. On them it leaves 21 windows and 6 controls flagged.
 
 Squares and hours flagged on 2026-12-21:
 
@@ -243,18 +270,7 @@ The first two columns are regions named in aviation warnings or press reports. "
 
 ### Speed
 
-The whole prod day of 2026-12-21, 3.46 GB of tar through a pipe, limited to 4 cores of a Ryzen 7 2700X on a machine doing other work. One run each, 2026-12-22.
-
-| Reader | Wall time | CPU time | Peak memory |
-|---|---|---|---|
-| airwake, `encoding/json/jsontext` | 76 s | 277 s | 149 MB |
-| the same with a hand-written JSON scanner | 60 s | 196 s | 161 MB |
-| plain Python, 4-core GitHub runner | 104 s | | |
-| plain Python, 12 threads on the same Ryzen | 99 s | | |
-
-`airwake day` on the same day took 94 and 110 s in two runs, with 222 MB at most. Its files are 18 MB, 4 MB packed.
-
-airwake uses the standard library decoder: the hand-written scanner saved 16 s a day, which does not pay for keeping a JSON parser of our own.
+`airwake day` on the whole of 2026-12-21, 3.46 GB of tar through a pipe, took 94 and 110 s in two runs on 4 cores of a Ryzen 7 2700X doing other work, with 222 MB of memory at most. Its files are 18 MB, 4 MB packed.
 
 ## Data
 

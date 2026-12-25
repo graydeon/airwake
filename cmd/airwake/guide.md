@@ -31,7 +31,7 @@ It does not answer:
 
    Standard error names the days:
 
-       days asked=3 read=2 engine d0a4a2092b85=2
+       days asked=3 read=2 engine 177278abd00f=2
        noarchive (not read): 2026-05-06
        thin (read, but not a quiet day): 2026-05-05 2026-05-07
 
@@ -39,7 +39,7 @@ It does not answer:
 
 2. **No output is not "no interference".** A square and hour with no finding may have had no aircraft, or none that could show the signal. Ask `look`: it says `not seen` when no aircraft was there, and its `cell` line counts the aircraft that could have shown each signal.
 
-3. **A finding is a candidate.** Scored against 160 scheduled FAA GPS test windows, the detector flagged 19, and 3 of 393 control periods. So a finding is rarely a false alarm, and most scheduled tests left no finding. `gps-false` has no score at all. Say this when you report findings.
+3. **A finding is a candidate.** Scored against 160 scheduled FAA GPS test windows, the detector flagged 19, and 3 of 393 control periods. So on those United States test ranges a finding was far more common when a test was scheduled, and most scheduled tests left no finding. 19 of 160 is not a detection rate: nobody knows which tests transmitted. Findings elsewhere, and all of `gps-false`, have no score. The README lists known faults that can misplace a finding or make a false one, so read the evidence. Say this when you report findings.
 
 4. **Do not compare counts across months or engines.** `gps-lost` depends on how many aircraft ground receivers measured, which changed through the year. Use `gps-low` for trends. If standard error lists more than one engine, the days were made by different detector versions.
 
@@ -57,9 +57,9 @@ Start narrow. A day is one fetch of about 10 MB, so a whole year is 3 to 4 GB th
 
 ## The signals
 
-- `gps-lost`: the aircraft stopped broadcasting a position for 1 to 60 minutes while ground receivers still measured where it was. The usual mark of jamming.
+- `gps-lost`: the aircraft stopped broadcasting a position for 1 to 60 minutes (sometimes less, see the known faults in the README) while ground receivers still measured where it was. The usual mark of jamming.
 - `gps-low`: the aircraft kept broadcasting but reported poor accuracy shortly after reporting good accuracy.
-- `gps-false`: the aircraft broadcast positions at least 50 km from where it was. The usual mark of spoofing. Present in days made since 2026-12-24.
+- `gps-false`: the aircraft broadcast positions at least 50 km from where it was. The usual mark of spoofing.
 
 ## Questions and commands
 
@@ -81,7 +81,7 @@ Fields: hour, square, signal, aircraft hit, aircraft that could have shown the s
 **Is a finding real, and what is behind it?**
 
     $ airwake look 2026-09-23T07 N34W118
-    day 2026-09-23 ok prod-0 3941479424 d0a4a2092b85 aircraft=78642 points=108196418 detail=27062726 bad=0
+    day 2026-09-23 ok prod-0 3941479424 177278abd00f aircraft=78642 points=108196418 detail=27062726 bad=0
     cell 2026-09-23T07Z N34W118 26 26 14 14 23 5 0
     finding 2026-09-23T07Z N34W118 gps-lost 14 14 899129,...
     evidence 4d012c 2026-09-23T07:31:47.56Z 34.54303 -116.317917 31375 438.5 226.3 adsb_icao 8 186 10 3
@@ -102,7 +102,7 @@ A leg with at least 10 full turns, 10,000 ft or more at the top, never over 40 n
 **Where do aircraft circle day after day?**
 
     $ airwake circled 2026-12-15..2026-12-21 33.4,-112.0,200
-    33.7,-112.1 days=5 legs=7 aircraft=3 turns=22 first=2026-12-15 last=2026-12-21 P28A,PC12 Pol:Phoenix_Police_Dept
+    33.7,-112.1 days=5 legs=6 aircraft=2 turns=24 first=2026-12-15 last=2026-12-21 PC12 Pol:Phoenix_Police_Dept
 
 One line per place, the first point rounded to a tenth of a degree, most days first. `turns` is the mean per leg. Then the types and the operators known. Many aircraft with about 12 turns each is a training base. One or two aircraft with many turns is one aircraft holding over one place; that also describes parachute aircraft and gliders:
 
