@@ -23,7 +23,7 @@ Five commands read what airwake has published, without the archive. Each needs a
 |---|---|
 | when | `2026`, `2026-09`, `2026-09-10`, `2026-09-10T14`, or `FROM..TO` of any two; UTC |
 | where | a square (`N54E022`), `LAT,LON` (the square holding it), or `LAT,LON,MILES` (squares whose centre is within that many nautical miles) |
-| signal | `gps-lost` or `gps-low` |
+| signal | `gps-lost`, `gps-low` or `gps-false` |
 
 - **`find`** prints lines of `findings.txt`, described below.
 - **`places`** prints one line per square with a finding, most hours first:
@@ -84,9 +84,9 @@ Places are 2 degree squares named by their south-west corner: `N54E022` is 54 to
 |---|---|
 | 1 | hour |
 | 2 | square |
-| 3 | signal, `gps-lost` or `gps-low` |
+| 3 | signal: `gps-lost`, `gps-low` or `gps-false` |
 | 4 | aircraft hit |
-| 5 | aircraft that could have shown the signal: field 5 (`gps-lost`) or 7 (`gps-low`) of `cells.txt` |
+| 5 | aircraft that could have shown the signal: field 5 (`gps-lost`), 7 (`gps-low`) or 3 (`gps-false`) of `cells.txt` |
 | 6 | ICAO hex of the aircraft hit |
 
 **`evidence.txt`**: every archive point of those aircraft from 60 seconds before to 60 seconds after what was seen, sorted by aircraft and time. To see the evidence of a finding, take its aircraft around its hour:
@@ -116,6 +116,7 @@ A value the archive does not have is `-`. Flight numbers are left out, because f
 | 6 | hit by `gps-lost` |
 | 7 | with 2 or more `nic` values |
 | 8 | hit by `gps-low` |
+| 9 | hit by `gps-false`; days made before 2026-12-24 have no field 9 |
 
 If field 5 is 0, `gps-lost` may have been blind there: the archive keeps `mlat` points only while an aircraft broadcasts no position, so they show that measuring works, but their absence proves nothing. If field 7 is 0 or 1, `gps-low` could not find anything.
 
@@ -142,10 +143,11 @@ A leg cut by midnight is two lines, one in each day. Many miles flown but never 
 
 ### The two signals
 
-Both use only points at 10,000 ft and above, except that a good `nic` counts at any height.
+All use only points at 10,000 ft and above, except that a good `nic` counts at any height.
 
 - `gps-lost`: the broadcast position stops for more than 60 seconds and less than 1 hour, then returns, with 3 or more `mlat` points in between. The aircraft counts in each square and hour that holds 3 or more of those points.
 - `gps-low`: 2 or more reports with `nic` under 5, at most 30 minutes after the same aircraft last reported 7 or more. Later than that, the aircraft may have carried a broken receiver away from the cause. If the broadcast position jumps faster than an aircraft flies, the report is placed where the aircraft last could have been: some victims near Dubai send 0N 0E. Reports up to 2 minutes after a hard turn do not count, because in a steep bank the aircraft's own body hides satellites from its antenna. A hard turn is two reports of the track in a row that each need a bank of 30 degrees or more, the same way, worked out from speed and change of track. One jump of the track is not enough: jamming causes those too. The archive's own roll angle is not used, because the military aircraft concerned hardly ever send it.
+- `gps-false`: 5 or more broadcast positions in a row at least 50 km from where the aircraft is, placed where it really was. That it was elsewhere is shown in one of two ways: the broadcast position jumps back to where the aircraft can have flown to within an hour, or `mlat` points go on along its way meanwhile. A measured track slower than about 100 kt does not count, because measuring has a known fault that leaves a track standing still. Near St Petersburg, for example, aircraft over Estonia broadcast slow circles 250 km to the east while they are measured crossing at 390 kt. An aircraft that never sends a true position again, or whose position drifts away without a jump, is not found. This signal was added on 2026-12-24, after both scores, and is not scored: the test windows in `truth/` are jamming, and no list of known false positions has been collected.
 
 ### Do not compare `gps-lost` between months
 
@@ -172,6 +174,7 @@ Squares and hours flagged on 2026-12-21:
 |---|---|---|---|
 | `gps-lost` | 449 | 0 | 8 |
 | `gps-low` | 417 | 27 | 5 |
+| `gps-false` | 14 | 1 | 0 |
 | `gps-low` before the hard-turn rule | 423 | 35 | 20 |
 | Squares and hours with traffic | about 4,400 | about 1,000 | about 35,100 |
 

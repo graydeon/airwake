@@ -2,10 +2,10 @@
 // several aircraft at once lose their broadcast position, or report that its
 // accuracy collapsed.
 //
-// Two signals are built, both from the main (prod) series alone. A third one,
-// "false" (broadcast position far from the measured one), needs the mlatonly
-// series: it would be one more Signal, filled in Add from a second trace of
-// the same aircraft.
+// Three signals are built, all from the main (prod) series alone: the
+// broadcast position stops while the aircraft is still measured ("lost"), its
+// accuracy collapses ("low"), or it jumps far away and later comes back to
+// where the aircraft can have flown to ("false").
 package gps
 
 import (
@@ -47,6 +47,11 @@ const (
 
 	maxSpeed = 0.4 // km a second, about 780 kt; a faster jump means a false position
 
+	// Chosen on 2026-12-21, like the first thresholds.
+	falseFar    = 50   // km at least from where the aircraft last was; nearer jumps are ordinary glitches
+	falsePoints = 5    // broadcast positions in a row over there; two aircraft sharing an address give one or two at a time
+	slowest     = 0.05 // km a second, about 100 kt; a measured track slower than this at height is stuck, not flying
+
 	pad = 60 // seconds of evidence before and after what was seen
 )
 
@@ -56,10 +61,11 @@ type Signal int
 const (
 	Lost Signal = iota
 	Low
+	False
 	signals
 )
 
-var names = [signals]string{"gps-lost", "gps-low"}
+var names = [signals]string{"gps-lost", "gps-low", "gps-false"}
 
 // Cell is a 2 degree square, named by its south-west corner, in one UTC hour.
 type Cell struct{ Hour, Lat, Lon int }
@@ -117,6 +123,7 @@ type span struct {
 type mine struct {
 	broadcast            bool
 	mlat, lost, nic, low int
+	away                 int                 // broadcast positions far from where the aircraft was
 	span                 [signals][2]float64 // first and last second of evidence
 }
 
@@ -142,13 +149,19 @@ func (d *Day) Add(a *trace.Aircraft) {
 		}
 		return cells[c]
 	}
-	last := math.Inf(-1)   // time of the last broadcast position
-	good := math.Inf(-1)   // time of the last good NIC
-	turned := math.Inf(-1) // time of the last hard turn
-	lean := 0.0            // bank on the last leg, negative to the left
-	var way *trace.Point   // end of that leg: the last broadcast point with speed and track
-	var real *trace.Point  // last point the aircraft can have flown to
-	var gap []*trace.Point // measured points since last
+	last := math.Inf(-1)      // time of the last broadcast position
+	good := math.Inf(-1)      // time of the last good NIC
+	turned := math.Inf(-1)    // time of the last hard turn
+	lean := 0.0               // bank on the last leg, negative to the left
+	var way *trace.Point      // end of that leg: the last broadcast point with speed and track
+	var real *trace.Point     // last point the aircraft can have flown to
+	var gap []*trace.Point    // measured points since last
+	var home *trace.Point     // where the aircraft last was: a broadcast point, or a measured one on a moving track
+	var away []*trace.Point   // broadcast points far from home that follow each other, not yet counted
+	var far *trace.Point      // the last of them
+	var run int               // how many there have been since the jump away
+	var left float64          // time of home at the jump
+	var measured *trace.Point // last measured point
 	for i := range a.Points {
 		p := &a.Points[i]
 		broadcast := strings.HasPrefix(p.Src, "adsb")
@@ -170,6 +183,41 @@ func (d *Day) Add(a *trace.Aircraft) {
 		}
 		if real == nil || reachable(real, p) {
 			real = p
+		}
+		// A false position is a run of broadcast points far from where the
+		// aircraft is, shown either by the broadcast position coming back to
+		// where it can have flown to, or by measured points that go on along
+		// its way meanwhile. A trace that starts at the false place, with
+		// nothing measured, shows nothing.
+		proven := func(until float64) {
+			if run >= falsePoints && home.Alt >= minAlt {
+				m := at(home.T, home)
+				m.away += len(away)
+				m.widen(False, left, until)
+				away = away[:0]
+			}
+		}
+		switch {
+		case broadcast && (home == nil || p.T-home.T > lostMax):
+			home, away, run = p, away[:0], 0
+		case broadcast && run > 0 && reachable(far, p):
+			away, far, run = append(away, p), p, run+1
+		case broadcast && reachable(home, p):
+			proven(p.T)
+			home, away, run = p, away[:0], 0
+		case broadcast && km(home, p) >= falseFar:
+			away, far, run, left = append(away[:0], p), p, 1, home.T
+		case broadcast:
+			home, away, run = p, away[:0], 0
+		case p.Src == "mlat":
+			// A measured track that stands still is a known fault of the
+			// measuring, so only one that moves says where the aircraft is.
+			moves := measured != nil && reachable(measured, p) && km(measured, p) >= slowest*(p.T-measured.T)
+			measured = p
+			if moves && (home == nil || reachable(home, p)) {
+				home = p
+				proven(p.T)
+			}
 		}
 		if !(p.Alt >= minAlt) {
 			continue
@@ -218,7 +266,7 @@ func (d *Day) Add(a *trace.Aircraft) {
 		return i
 	}
 	for c, m := range cells {
-		for s, ok := range [signals]bool{Lost: m.lost >= lostPoints, Low: m.low >= lowPoints} {
+		for s, ok := range [signals]bool{Lost: m.lost >= lostPoints, Low: m.low >= lowPoints, False: m.away >= falsePoints} {
 			if ok {
 				h.spans = append(h.spans, span{Signal(s), c, index(m.span[s][0] - pad), index(m.span[s][1] + pad + 0.001)})
 			}
@@ -260,6 +308,8 @@ func (d *Day) Add(a *trace.Aircraft) {
 		add(&n.able[Low], m.nic >= lowPoints)
 		add(&n.hit[Lost], m.lost >= lostPoints)
 		add(&n.hit[Low], m.low >= lowPoints)
+		add(&n.able[False], true) // any aircraft seen can show it
+		add(&n.hit[False], m.away >= falsePoints)
 	}
 	if len(h.spans) > 0 {
 		d.hits = append(d.hits, h)
@@ -268,9 +318,12 @@ func (d *Day) Add(a *trace.Aircraft) {
 
 // reachable reports whether an aircraft could have flown from a to b. Some
 // receivers under attack send a place thousands of kilometres off, often 0N 0E.
-func reachable(a, b *trace.Point) bool {
+func reachable(a, b *trace.Point) bool { return km(a, b) <= 5+maxSpeed*(b.T-a.T) }
+
+// km is the distance between two points, near enough.
+func km(a, b *trace.Point) float64 {
 	dlon := math.Remainder(b.Lon-a.Lon, 360) * math.Cos((a.Lat+b.Lat)/2*math.Pi/180)
-	return math.Hypot(b.Lat-a.Lat, dlon)*111.2 <= 5+maxSpeed*(b.T-a.T)
+	return math.Hypot(b.Lat-a.Lat, dlon) * 111.2
 }
 
 // bank is how far, in degrees, an aircraft must lean to turn from the track at
@@ -372,8 +425,8 @@ func (d *Day) Write(dir, date string) error {
 	return write(dir, "cells.txt", func(w io.Writer) {
 		for _, c := range order {
 			n := d.cells[c]
-			fmt.Fprintf(w, "%sT%02dZ %s %d %d %d %d %d %d\n", date, c.Hour, c,
-				n.seen, n.broadcast, n.able[Lost], n.hit[Lost], n.able[Low], n.hit[Low])
+			fmt.Fprintf(w, "%sT%02dZ %s %d %d %d %d %d %d %d\n", date, c.Hour, c,
+				n.seen, n.broadcast, n.able[Lost], n.hit[Lost], n.able[Low], n.hit[Low], n.hit[False])
 		}
 	})
 }

@@ -43,7 +43,7 @@ circled print one line per place orbits began from, most days first: days,
 WHEN    2026, 2026-09, 2026-09-10, 2026-09-10T14 or FROM..TO, in UTC
 WHERE   a 2 degree square (N54E022), LAT,LON (its square) or LAT,LON,MILES
         (squares whose centre is within that many nautical miles)
-SIGNAL  gps-lost or gps-low
+SIGNAL  gps-lost, gps-low or gps-false
 
 They say on standard error which days were read. Exit status 3 means the
 answer is printed but some day asked for has no full result: nothing found

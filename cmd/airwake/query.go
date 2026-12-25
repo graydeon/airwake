@@ -48,7 +48,7 @@ type question struct {
 func parse(args []string) (q question, err error) {
 	for _, a := range args {
 		switch {
-		case a == "gps-lost" || a == "gps-low":
+		case a == "gps-lost" || a == "gps-low" || a == "gps-false":
 			q.signal = a
 		case squareRE.MatchString(a):
 			q.where = map[string]bool{a: true}

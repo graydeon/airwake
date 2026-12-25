@@ -52,7 +52,9 @@ func TestRealAircraft(t *testing.T) {
 			}
 		}
 	}
+	// 781225 and 7815d9 broadcast a place by St Petersburg while measured over Estonia.
 	want := `2026-12-21T16Z N58E024 gps-lost 2 3 151e7a,781225
+2026-12-21T16Z N58E024 gps-false 2 3 781225,7815d9
 2026-12-21T23Z N24E056 gps-lost 2 2 89630e,896364
 2026-12-21T23Z N24E056 gps-low 2 2 89630e,896364
 `
@@ -111,6 +113,18 @@ func TestRules(t *testing.T) {
 			p.GS, p.Track = 400, track
 		}
 	}
+	// away puts the broadcast position at latitude lat when on(t).
+	away := func(lat float64, on func(t float64) bool) func(float64, *trace.Point) {
+		return func(t float64, p *trace.Point) {
+			if on(t) {
+				p.Lat = lat
+			}
+		}
+	}
+	during := func(from, to float64) func(float64) bool {
+		return func(t float64) bool { return t >= from && t < to }
+	}
+	const falsePos = "2026-12-21T01Z N50E010 gps-false 2 2 a,b\n"
 	always := func(step float64) func(float64) float64 { return func(float64) float64 { return step } }
 	jumps := func(t float64) float64 { return 20 * (1 - 2*math.Mod(t/5, 2)) } // out and back
 	const lost, lowNIC = "2026-12-21T01Z N50E010 gps-lost 2 2 a,b\n", "2026-12-21T01Z N50E010 gps-low 2 2 a,b\n"
@@ -126,6 +140,11 @@ func TestRules(t *testing.T) {
 		{"gap below 10000 ft", below(gap(600, 900)), ""},
 		{"low", low(600, 900), lowNIC},
 		{"one low report", low(600, 605), ""},
+		{"330 km away and back", away(53.5, during(600, 700)), falsePos},
+		{"away for four points", away(53.5, during(600, 620)), ""},
+		{"away and never back", away(53.5, during(600, 9999)), ""},
+		{"20 km away and back", away(50.68, during(600, 700)), ""},
+		{"two aircraft with one address", away(53.5, func(t float64) bool { return t >= 600 && t < 900 && math.Mod(t/5, 2) == 1 }), ""},
 		{"low from the start", low(0, 3600), ""},
 		{"low in a hard right turn", turning(always(10), low(300, 600)), ""}, // 36 degrees of bank
 		{"low in a hard left turn", turning(always(-10), low(300, 600)), ""},

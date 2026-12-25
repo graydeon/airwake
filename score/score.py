@@ -15,6 +15,7 @@ FLOOR = "10000FT"            # the band whose radius is used: the detector's flo
 SEEN = 5                     # aircraft, for a window to be testable
 TIMES = 3                    # how much more often than controls windows must be flagged
 OFFSETS = (-14, -7, 7, 14)   # days from a window to its controls
+# The marks were set and scored on these two. gps-false came later and is not scored.
 SIGNALS = ("gps-lost", "gps-low")
 NM = 3440.065                # radius of the earth in nautical miles
 HOUR = datetime.timedelta(hours=1)
@@ -122,7 +123,8 @@ def read_day(results, day, health, units):
         seen = {tuple(f[:2]): int(f[2]) for f in map(str.split, text("cells"))}
         found = collections.defaultdict(list)
         for f in map(str.split, text("findings")):
-            found[f[0], f[1]].append(f[2])
+            if f[2] in SIGNALS:
+                found[f[0], f[1]].append(f[2])
     for u in units:
         for h in u.hours:
             if h[:10] != day:
