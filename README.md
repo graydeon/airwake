@@ -28,9 +28,31 @@ A test window was flagged 15.6 times as often as a control. So a finding is rare
 
 **What was traded.** The thresholds give up catches to keep false alarms down. The first score, on November 2026, failed: 25 of 153 windows and 27 of 452 controls (6.0%), nearly all of those controls military aircraft turning hard. A rule that ignores reports after a hard turn was added, and the mark that asked for 70% of windows was replaced by the ratio to controls, both after seeing that result. September was then scored once, on days not used for either change. It would still have failed the 70% mark. Neither period can be scored again, because its days have been seen.
 
+## Install
+
+The program is one static binary and does not need AVX. On Linux amd64:
+
+    curl -sSfLo airwake https://github.com/graydeon/airwake/releases/latest/download/airwake-linux-amd64
+    chmod +x airwake
+    sudo mv airwake /usr/local/bin/
+
+The [latest release](https://github.com/graydeon/airwake/releases/latest) has files for Linux, macOS and Windows, on amd64 and arm64, and `sha256sums.txt` with their checksums. Or build it with Go 1.27 in a clone of this repository; it lands in `$(go env GOPATH)/bin`:
+
+    CGO_ENABLED=0 go install ./cmd/airwake
+
+Then ask for one finding. This downloads one day of the published record, about 10 MB:
+
+    airwake find 2026-09-23T07 N34W118 gps-lost
+
+    2026-09-23T07Z N34W118 gps-lost 14 14 899129,a03235,a11d47,a24508,a32bba,a32f71,a4ad27,a4c2f8,a7912a,a79ea8,a88b97,a8cec7,ac0bde,ad6bdc
+
+The fields are explained under [findings.txt](#find-gps-interference-in-a-day).
+
+The release files can be built again bit for bit: a fresh clone of the tag, the Go version named in the release notes and the build line of [release.yml](.github/workflows/release.yml) give the checksums in `sha256sums.txt`. v0.1.0 was built with Go 1.27.5, and only its Linux amd64 file comes out the same from a clean clone: the workflow then wrote its output inside the checkout, so the five files built after the first are stamped as modified. They match once a directory `out` exists in the clone.
+
 ## Check one finding yourself
 
-This streams the archive day 2026-09-23 from adsb.lol, 3.9 GB, through the detector and prints one finding. Nothing is kept but five text files in `out`. It needs `curl` and the `airwake` binary (next section), and took 2 minutes on 4 cores.
+This makes the same finding again from the source: it streams the archive day 2026-09-23 from adsb.lol, 3.9 GB, through the detector. Nothing is kept but five text files in `out`. It needs `curl` and a shell that expands `{aa,ab}` (bash or zsh), and took 2 minutes on 4 cores.
 
     curl -sSfL --fail-early https://github.com/adsblol/globe_history_2026/releases/download/v2026.09.23-planes-readsb-prod-0/v2026.09.23-planes-readsb-prod-0.tar.{aa,ab} | airwake day out && grep '^2026-09-23T07Z N34W118 gps-lost' out/findings.txt
 
@@ -39,26 +61,18 @@ It prints the day's health line, then the finding:
     2026-09-23 aircraft=78642 points=108196418 detail=27062726 bad=0
     2026-09-23T07Z N34W118 gps-lost 14 14 899129,a03235,a11d47,a24508,a32bba,a32f71,a4ad27,a4c2f8,a7912a,a79ea8,a88b97,a8cec7,ac0bde,ad6bdc
 
-N34W118 is the square that holds the site of FAA test CHLKCA-26-07, scheduled for 06:01 to 13:00 UTC that day ([advisory](https://www.faasafety.gov/files/notices/2026/Sep/CHLKCA_36-07_GPS_Flight_Advisory.pdf)). In the hour from 07:00, 14 aircraft there stopped broadcasting a position while receivers on the ground still measured them: all 14 that could have shown it. The same area and hours 14 days before, 7 days after and 14 days after had no finding. The points behind the line are in `out/evidence.txt`, and the published record holds the same line:
-
-    airwake find 2026-09-23T07 N34W118 gps-lost
+N34W118 is the square that holds the site of FAA test CHLKCA-26-07, scheduled for 06:01 to 13:00 UTC that day ([advisory](https://www.faasafety.gov/files/notices/2026/Sep/CHLKCA_36-07_GPS_Flight_Advisory.pdf)). In the hour from 07:00, 14 aircraft there stopped broadcasting a position while receivers on the ground still measured them: all 14 that could have shown it. The same area and hours 14 days before, 7 days after and 14 days after had no finding. The points behind the line are in `out/evidence.txt`.
 
 ## Ask the record
 
 Agents: `airwake guide` prints [a guide](cmd/airwake/guide.md) to what the record can answer, how to ask and how to read the answers.
-
-The program is one static binary and does not need AVX. Take the file for your system from the [latest release](https://github.com/graydeon/airwake/releases/latest) (Linux, macOS and Windows, on amd64 and arm64; `sha256sums.txt` lists their checksums), or build it with Go 1.27:
-
-    CGO_ENABLED=0 go install ./cmd/airwake
-
-The release files can be built again bit for bit: a fresh clone of the tag, the Go version named in the release notes and the build line of [release.yml](.github/workflows/release.yml) give the checksums in `sha256sums.txt`. v0.1.0 was built with Go 1.27.5, and only its Linux amd64 file comes out the same from a clean clone: the workflow then wrote its output inside the checkout, so the five files built after the first are stamped as modified. They match once a directory `out` exists in the clone.
 
 Five commands read what airwake has published, without the archive. Each needs a time; a place and a signal narrow it.
 
     airwake places 2026-09                       # where, over a month
     airwake find 2026-09-10 59.4,24.8,150        # findings within 150 nautical miles of a point
     airwake find 2026-08-18..2026-10-14 N58E024 gps-lost
-    airwake look 2026-09-10T14 N22E054           # everything on one square and hour
+    airwake look 2026-09-23T07 N34W118           # everything on one square and hour
     airwake orbits 2026-12-15..2026-12-21        # flight legs that circled high up
     airwake circled 2026-12                      # the places they circled from, most days first
 
@@ -99,7 +113,7 @@ Standard error says which days were read and by which engine:
 
 **Exit status 3** means the answer was printed, but a day asked for has no full result. Nothing found there is not the same as nothing there. Days of different engines were made by different versions of the detector; do not compare their counts.
 
-Days are fetched from the release `days-YEAR` when first asked for, about 10 MB each, and kept in the directory named by `AIRWAKE_DAYS` (default: the user's cache directory). A day is fetched again when its line in `health.txt` changes. `AIRWAKE_URL` points the commands at a fork's releases.
+Days are fetched from the release `days-YEAR` when first asked for, about 10 MB each (300 MB for a month, 3 to 4 GB for a year), and kept in the directory named by `AIRWAKE_DAYS` (default: the user's cache directory). A day is fetched again when its line in `health.txt` changes. `AIRWAKE_URL` points the commands at a fork's releases.
 
 There is no command that follows one aircraft. `flights.txt`, described below, does hold every aircraft's legs by ICAO hex, as the archive itself does.
 
