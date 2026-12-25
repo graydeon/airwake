@@ -4,8 +4,13 @@ import (
 	"archive/tar"
 	"bytes"
 	"compress/gzip"
+	"fmt"
+	"io"
+	"maps"
 	"net/http"
 	"net/http/httptest"
+	"path"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -100,6 +105,60 @@ func TestQuery(t *testing.T) {
 		f := strings.Fields(bad)
 		if err := query(f[0], f[1:], new(bytes.Buffer), new(bytes.Buffer)); err == nil || err == errPartial {
 			t.Errorf("%s: err %v", bad, err)
+		}
+	}
+}
+
+// serveDays serves a record of one-line days: day, health counts, findings.
+// Changing the map changes the record.
+func serveDays(t *testing.T, days map[string][2]string) {
+	t.Helper()
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/days-2026/health.txt" {
+			for _, d := range slices.Sorted(maps.Keys(days)) {
+				fmt.Fprintf(w, "%s ok prod-0 5 aaaa %s\n", d, days[d][0])
+			}
+			return
+		}
+		d := strings.TrimSuffix(path.Base(r.URL.Path), ".tar.gz")
+		if days[d][0] == "" {
+			http.NotFound(w, r)
+			return
+		}
+		z := gzip.NewWriter(w)
+		tw := tar.NewWriter(z)
+		for _, f := range [][2]string{{"findings.txt", days[d][1]}, {"health.txt", d + " " + days[d][0] + "\n"}} {
+			tw.WriteHeader(&tar.Header{Name: d + "/" + f[0], Mode: 0o644, Size: int64(len(f[1]))})
+			tw.Write([]byte(f[1]))
+		}
+		tw.Close()
+		z.Close()
+	}))
+	t.Cleanup(srv.Close)
+	t.Setenv("AIRWAKE_URL", srv.URL)
+	t.Setenv("AIRWAKE_DAYS", t.TempDir())
+}
+
+func ask(args string) (string, error) {
+	var out bytes.Buffer
+	f := strings.Fields(args)
+	err := query(f[0], f[1:], &out, io.Discard)
+	return out.String(), err
+}
+
+// A square the record cannot hold must not be answered as a quiet one.
+func TestSquareNotOnGrid(t *testing.T) {
+	serveDays(t, map[string][2]string{"2026-09-10": {"aircraft=7", ""}})
+	for _, sq := range []string{"N59E024", "N58E025", "N99E999", "N90E000", "N58E180", "S92E000", "S00E000", "N00W000"} {
+		for _, cmd := range []string{"find 2026-09-10 ", "look 2026-09-10T14 "} {
+			if out, err := ask(cmd + sq); err == nil || !strings.Contains(err.Error(), "LAT,LON") {
+				t.Errorf("%s%s: printed %q, err %v", cmd, sq, out, err)
+			}
+		}
+	}
+	for _, sq := range []string{"N88E178", "S90W180", "N00E000", "S02W002"} {
+		if _, err := ask("find 2026-09-10 " + sq); err != nil {
+			t.Errorf("%s: %v", sq, err)
 		}
 	}
 }

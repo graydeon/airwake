@@ -52,6 +52,9 @@ func parse(args []string) (q question, err error) {
 		case a == "gps-lost" || a == "gps-low" || a == "gps-false":
 			q.signal = a
 		case squareRE.MatchString(a):
+			if !onGrid(a) {
+				return q, fmt.Errorf("%s is not a square of the record: they start at even degrees, S90 to N88 and W180 to E178; for the square holding a point, write LAT,LON", a)
+			}
 			q.where = map[string]bool{a: true}
 		case strings.Contains(a, ","):
 			if q.where, err = around(a); err != nil {
@@ -77,6 +80,20 @@ func parse(args []string) (q question, err error) {
 		return q, errors.New("the range ends before it starts")
 	}
 	return q, nil
+}
+
+// onGrid reports whether a name shaped like a square is one of the record's.
+func onGrid(name string) bool {
+	lat, _ := strconv.Atoi(name[1:3])
+	lon, _ := strconv.Atoi(name[4:])
+	if name[0] == 'S' {
+		lat = -lat
+	}
+	if name[3] == 'W' {
+		lon = -lon
+	}
+	return lat%2 == 0 && lon%2 == 0 && lat >= -90 && lat <= 88 && lon >= -180 && lon <= 178 &&
+		gps.Cell{Lat: lat, Lon: lon}.String() == name // not S00 or W000
 }
 
 // span gives the first and last hour of a year, month, day or hour.
