@@ -231,7 +231,10 @@ func (s *store) fetch1(name, to string, window time.Duration, least int) (err er
 		}
 	}()
 	stall := time.AfterFunc(window, cancel)
-	req, _ := http.NewRequestWithContext(ctx, "GET", s.url+"/"+name, nil)
+	req, err := http.NewRequestWithContext(ctx, "GET", s.url+"/"+name, nil)
+	if err != nil {
+		return err
+	}
 	resp, err := http.DefaultClient.Do(req)
 	if err != nil {
 		return err

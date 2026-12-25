@@ -215,3 +215,11 @@ func TestDayRepublished(t *testing.T) {
 		t.Errorf("printed %q, err %v", out, err)
 	}
 }
+
+func TestBadURL(t *testing.T) {
+	t.Setenv("AIRWAKE_URL", "http://127.0.0.1:8099 ")
+	t.Setenv("AIRWAKE_DAYS", t.TempDir())
+	if _, err := ask("find 2026-09-10"); err == nil || !strings.Contains(err.Error(), "invalid port") {
+		t.Errorf("err %v", err)
+	}
+}
