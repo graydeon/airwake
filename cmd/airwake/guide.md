@@ -94,17 +94,17 @@ A place with nothing:
 
 **Which flights circled?**
 
-    $ airwake orbits 2026-12-21 N32W112
-    a0c51a 2026-12-21T20:47:33Z 33.463 -111.723 1525 2026-12-21T21:56:16Z 33.460 -111.728 ground C172 - 42575 1382 99 4 -10.0 -
+    $ airwake orbits 2026-12-21 N32W114
+    a83e3b 2026-12-21T18:02:01Z 33.686 -112.090 ground 2026-12-21T19:37:55Z 33.687 -112.074 ground PC12 - 11550 1630 253 15 -17.0 Pol:Phoenix_Police_Dept
 
-A leg with at least 10 full turns, 10,000 ft or more at the top, never over 40 nautical miles from its first point. Fields: hex; first point (time, latitude, longitude, altitude); last point (the same); type; `mil` or `-`; highest altitude; points; nautical miles flown; nautical miles of the furthest point from the first; full turns, left negative; operator or `-`. WHEN is matched against the leg's first hour and WHERE against the square of its first point. The highest altitude is one report and can be a bad reading, as it is here for a Cessna 172.
+A leg with at least 10 full turns, 10,000 ft or more at the top, never over 40 nautical miles from its first point. Fields: hex; first point (time, latitude, longitude, altitude); last point (the same); type; `mil` or `-`; highest altitude; points; nautical miles flown; nautical miles of the furthest point from the first; full turns, left negative; operator or `-`. WHEN is matched against the leg's first hour and WHERE against the square of its first point. A track reported under 30 knots is not counted as turning, so a hovering helicopter is not found. A few aircraft report a wrong altitude all the time; check the type before believing a helicopter at 40,000 ft.
 
 **Where do aircraft circle day after day?**
 
     $ airwake circled 2026-12-15..2026-12-21 33.4,-112.0,200
     33.7,-112.1 days=5 legs=7 aircraft=3 turns=22 first=2026-12-15 last=2026-12-21 P28A,PC12 Pol:Phoenix_Police_Dept
 
-One line per place, the first point rounded to a tenth of a degree, most days first. `turns` is the mean per leg. Then the types and the operators known. Many aircraft with about 12 turns each is a training base. One or two aircraft with many turns is one aircraft holding over one place; that also describes parachute aircraft and tethered balloons:
+One line per place, the first point rounded to a tenth of a degree, most days first. `turns` is the mean per leg. Then the types and the operators known. Many aircraft with about 12 turns each is a training base. One or two aircraft with many turns is one aircraft holding over one place; that also describes parachute aircraft and gliders:
 
     airwake circled 2026-12 | awk -F'[ =]' '$7<=2 && $3>=3' | sort -t= -k5,5nr
 

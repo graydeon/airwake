@@ -88,7 +88,7 @@ Five commands read what airwake has published, without the archive. Each needs a
 
       airwake circled 2026-12 | awk -F'[ =]' '$7<=2 && $3>=3' | sort -t= -k5,5nr
 
-  That also keeps parachute aircraft and tethered balloons.
+  That also keeps parachute aircraft and gliders. Days made before 2026-12-25 counted the noise of hovering helicopters and tethered balloons as turns, and took one wrong altitude report as the top.
 
 Operators come from [plane-alert-db](https://github.com/sdr-enthusiasts/plane-alert-db), a public list under the Open Database License, and only for aircraft it marks as military (`Mil`), government (`Gov`) or police (`Pol`): about 13,000 aircraft. Its civil rows, which include private owners, are not used. The list is built into the program as `cmd/airwake/operators.txt`; `operators/update` rewrites it. It named the operator of 263 of the 779 orbits in the first 22 days of December 2026. No name does not mean a private aircraft.
 
@@ -174,11 +174,11 @@ If field 5 is 0, `gps-lost` may have been blind there: the archive keeps `mlat` 
 | 6 to 9 | last point, the same |
 | 10 | aircraft type, as in the archive |
 | 11 | `mil` if the archive's database flags the aircraft as military |
-| 12 | highest altitude |
+| 12 | highest altitude that two points in a row reached, so that one wrong report does not count |
 | 13 | points |
 | 14 | nautical miles flown; a step faster than 1,000 knots is a false position and adds nothing |
 | 15 | nautical miles of the furthest point from the first |
-| 16 | full turns in the air, right positive: 6.9 turns to the left is `-6.9` |
+| 16 | full turns in the air, right positive: 6.9 turns to the left is `-6.9`. A track reported under 30 knots is not counted: it is noise in a hover, and aircraft sent false positions report slow circles |
 
 A leg cut by midnight is two lines, one in each day. Many miles flown but never far from the start, or many turns, is an aircraft circling.
 

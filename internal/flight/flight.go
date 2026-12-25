@@ -18,6 +18,11 @@ import (
 const (
 	minPoints = 2
 	maxSpeed  = 1000.0 // knots; a faster step is a false position and adds no distance
+	// A track reported under this ground speed is not a heading. Aircraft sent
+	// false positions over Myanmar report circles of 20 to 30 knots at
+	// 35,000 ft, a dozen turns in a few minutes; a hover or a tethered balloon
+	// reports noise.
+	minSpeed = 30.0 // knots
 	// Bits of the archive's dbFlags.
 	military = 1
 )
@@ -31,11 +36,13 @@ type Day struct {
 type leg struct {
 	first, last *trace.Point
 	n           int
-	top         float64 // highest barometric altitude, NaN if none
+	top         float64 // highest barometric altitude two points in a row reached, NaN if none
+	alt         float64 // altitude of the point before, NaN if none
 	path        float64 // nautical miles along the track
 	turn        float64 // degrees turned, right positive, summed
 	far         float64 // furthest from the first point, nautical miles
 	prev        *trace.Point
+	head        *trace.Point // last point in the air with a track to trust
 }
 
 // Add takes in one aircraft. It may be called from several goroutines at once,
@@ -58,7 +65,7 @@ func (d *Day) Add(a *trace.Aircraft) {
 			end()
 		}
 		if l == nil {
-			l = &leg{first: p, top: math.NaN()}
+			l = &leg{first: p, top: math.NaN(), alt: math.NaN()}
 		}
 		l.add(p)
 	}
@@ -71,18 +78,29 @@ func (d *Day) Add(a *trace.Aircraft) {
 func (l *leg) add(p *trace.Point) {
 	l.n++
 	l.last = p
-	if !(l.top >= p.Alt) && !math.IsNaN(p.Alt) {
-		l.top = p.Alt
+	// One report alone can be wrong: a Cessna 172 once sent 42,575 ft between
+	// two reports of 2,500 ft.
+	if both := min(l.alt, p.Alt); !(l.top >= both) && !math.IsNaN(both) {
+		l.top = both
 	}
+	l.alt = p.Alt
 	if q := l.prev; q != nil {
 		step := miles(q, p)
 		if dt := p.T - q.T; dt <= 0 || step/dt*3600 > maxSpeed {
 			return // keep prev: the aircraft cannot have flown here
 		}
 		l.path += step
-		if !p.Ground && !q.Ground && p.Track >= 0 && q.Track >= 0 {
-			l.turn += math.Mod(p.Track-q.Track+540, 360) - 180
+	}
+	// Turns are summed between points with a track to trust, so a slow stretch
+	// in between loses nothing but its noise.
+	switch {
+	case p.Ground:
+		l.head = nil
+	case p.Track >= 0 && !(p.GS < minSpeed):
+		if l.head != nil {
+			l.turn += math.Mod(p.Track-l.head.Track+540, 360) - 180
 		}
+		l.head = p
 	}
 	l.far = max(l.far, miles(l.first, p))
 	l.prev = p
