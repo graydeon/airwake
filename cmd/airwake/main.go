@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"slices"
 )
 
 //go:embed guide.md
@@ -60,6 +61,8 @@ there is not the same as nothing there.
 func main() {
 	var err error
 	switch args := os.Args[1:]; {
+	case wantsHelp(args):
+		fmt.Print(usage)
 	case len(args) == 1 && args[0] == "guide":
 		fmt.Print(guide)
 	case len(args) == 1 && args[0] == "health":
@@ -79,6 +82,11 @@ func main() {
 		fmt.Fprintln(os.Stderr, "airwake:", err)
 		os.Exit(1)
 	}
+}
+
+func wantsHelp(args []string) bool {
+	return slices.ContainsFunc(args, func(a string) bool { return a == "-h" || a == "-help" || a == "--help" }) ||
+		len(args) == 1 && args[0] == "help"
 }
 
 func query(cmd string, args []string, out, log io.Writer) error {

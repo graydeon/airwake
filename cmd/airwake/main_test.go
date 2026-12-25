@@ -61,3 +61,11 @@ func TestGuide(t *testing.T) {
 		}
 	}
 }
+
+func TestWantsHelp(t *testing.T) {
+	for args, want := range map[string]bool{"--help": true, "help": true, "find --help": true, "find -h": true, "": false, "find 2026": false, "day help": false} {
+		if got := wantsHelp(strings.Fields(args)); got != want {
+			t.Errorf("%q: %v, want %v", args, got, want)
+		}
+	}
+}
