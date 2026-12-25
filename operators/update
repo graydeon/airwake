@@ -6,8 +6,8 @@
 set -eu
 cd "$(dirname "$0")/.."
 src=https://raw.githubusercontent.com/sdr-enthusiasts/plane-alert-db/main/plane-alert-db.csv
-tmp=$(mktemp)
-trap 'rm -f "$tmp"' EXIT
+tmp=$(mktemp) new=$(mktemp)
+trap 'rm -f "$tmp" "$new"' EXIT
 if [ $# -gt 0 ]; then cat "$1" > "$tmp"; else curl -fsSL --retry 3 --max-time 600 "$src" > "$tmp"; fi
 {
 	echo "# Operators of military (Mil), government (Gov) and police (Pol) aircraft, by ICAO hex."
@@ -18,7 +18,8 @@ if [ $# -gt 0 ]; then cat "$1" > "$tmp"; else curl -fsSL --retry 3 --max-time 60
 		name = $3; gsub(/[ \t]+/, "_", name)
 		print hex, $6, name
 	}' "$tmp" | sort -u
-} > cmd/airwake/operators.txt
-n=$(grep -vc '^#' cmd/airwake/operators.txt)
+} > "$new"
+n=$(grep -vc '^#' "$new") || :
 [ "$n" -ge 10000 ] || { echo "operators: only $n lines, source looks wrong" >&2; exit 1; }
+cat "$new" > cmd/airwake/operators.txt
 echo "operators: $n aircraft"

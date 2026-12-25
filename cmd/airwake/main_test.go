@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -67,5 +68,26 @@ func TestWantsHelp(t *testing.T) {
 		if got := wantsHelp(strings.Fields(args)); got != want {
 			t.Errorf("%q: %v, want %v", args, got, want)
 		}
+	}
+}
+
+// operators/update must leave the good list alone when the source is wrong.
+func TestOperatorsUpdateKeepsGoodList(t *testing.T) {
+	script, err := os.ReadFile("../../operators/update")
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir := t.TempDir()
+	list := filepath.Join(dir, "cmd/airwake/operators.txt")
+	os.MkdirAll(filepath.Dir(list), 0o777)
+	os.MkdirAll(filepath.Join(dir, "operators"), 0o777)
+	os.WriteFile(filepath.Join(dir, "operators/update"), script, 0o777)
+	os.WriteFile(filepath.Join(dir, "short.csv"), []byte("ICAO,Reg,Op,T,T2,CMPG\nae0001,x,USAF,a,b,Mil\n"), 0o666)
+	os.WriteFile(list, []byte("good\n"), 0o666)
+	if err := exec.Command("sh", filepath.Join(dir, "operators/update"), filepath.Join(dir, "short.csv")).Run(); err == nil {
+		t.Error("a source with one aircraft was accepted")
+	}
+	if got, _ := os.ReadFile(list); string(got) != "good\n" {
+		t.Errorf("the list was overwritten: %q", got)
 	}
 }
