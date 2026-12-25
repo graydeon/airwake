@@ -153,23 +153,33 @@ func open(log io.Writer) (*store, error) {
 	return s, nil
 }
 
-// fetch downloads a file of the record, trying three times. A try is given up
-// when no byte has come for 30 seconds: a stalled download would hang for ever.
+// fetch downloads a file of the record, trying four times. Some connections
+// to GitHub crawl for as long as they live while a new one is fast, so the
+// first three tries are given up when hurry brings less than 1 MB. The last
+// takes any speed, for slow lines, but not patience without a byte.
 func (s *store) fetch(name, to string) (err error) {
-	for try := 0; try < 3; try++ {
-		if err = s.fetch1(name, to); err == nil || errors.Is(err, errGone) {
+	for try := 0; try < 4; try++ {
+		window, least := hurry, 1<<20
+		if try == 3 {
+			window, least = patience, 1
+		}
+		if err = s.fetch1(name, to, window, least); err == nil || errors.Is(err, errGone) {
 			break
 		}
+		// HTTP/2 would send the next try down the same connection.
+		http.DefaultClient.CloseIdleConnections()
 	}
 	return err
 }
 
+var hurry, patience = 10 * time.Second, 30 * time.Second
+
 var errGone = errors.New("not there")
 
-func (s *store) fetch1(name, to string) error {
+func (s *store) fetch1(name, to string, window time.Duration, least int) error {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
-	stall := time.AfterFunc(30*time.Second, cancel)
+	stall := time.AfterFunc(window, cancel)
 	req, _ := http.NewRequestWithContext(ctx, "GET", s.url+"/"+name, nil)
 	resp, err := http.DefaultClient.Do(req)
 	if err != nil {
@@ -189,10 +199,14 @@ func (s *store) fetch1(name, to string) error {
 	if err != nil {
 		return err
 	}
+	got := 0
 	for buf := make([]byte, 1<<16); err == nil; {
 		var n int
 		n, err = resp.Body.Read(buf)
-		stall.Reset(30 * time.Second)
+		if got += n; got >= least {
+			got = 0
+			stall.Reset(window)
+		}
 		if _, werr := f.Write(buf[:n]); werr != nil {
 			err = werr
 		}
