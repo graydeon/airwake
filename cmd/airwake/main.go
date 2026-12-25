@@ -2,6 +2,7 @@
 package main
 
 import (
+	"bufio"
 	_ "embed"
 	"fmt"
 	"io"
@@ -58,30 +59,39 @@ answer is printed but some day asked for has no full result: nothing found
 there is not the same as nothing there.
 `
 
-func main() {
+func main() { os.Exit(run(os.Args[1:], os.Stdin, os.Stdout, os.Stderr)) }
+
+// run does what args ask and gives the exit status.
+func run(args []string, in io.Reader, out, log io.Writer) int {
+	w := bufio.NewWriter(out)
 	var err error
-	switch args := os.Args[1:]; {
+	switch {
 	case wantsHelp(args):
-		fmt.Print(usage)
+		fmt.Fprint(w, usage)
 	case len(args) == 1 && args[0] == "guide":
-		fmt.Print(guide)
+		fmt.Fprint(w, guide)
 	case len(args) == 1 && args[0] == "health":
-		err = health(os.Stdin, os.Stdout, os.Stderr)
+		err = health(in, w, log)
 	case len(args) == 2 && args[0] == "day":
-		err = day(os.Stdin, os.Stdout, os.Stderr, args[1])
+		err = day(in, w, log, args[1])
 	case len(args) >= 2 && (args[0] == "find" || args[0] == "places" || args[0] == "look" || args[0] == "orbits" || args[0] == "circled"):
-		err = query(args[0], args[1:], os.Stdout, os.Stderr)
+		err = query(args[0], args[1:], w, log)
 	default:
-		fmt.Fprint(os.Stderr, usage)
-		os.Exit(2)
+		fmt.Fprint(log, usage)
+		return 2
+	}
+	// The writer keeps its first error, so this one check covers every line.
+	if werr := w.Flush(); werr != nil && (err == nil || err == errPartial) {
+		err = fmt.Errorf("the answer could not be written: %w", werr)
 	}
 	if err == errPartial {
-		os.Exit(3)
+		return 3
 	}
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "airwake:", err)
-		os.Exit(1)
+		fmt.Fprintln(log, "airwake:", err)
+		return 1
 	}
+	return 0
 }
 
 func wantsHelp(args []string) bool {

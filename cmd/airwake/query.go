@@ -454,13 +454,11 @@ func runs(days []string) string {
 
 // find prints the finding lines asked for.
 func find(s *store, q question, out io.Writer) error {
-	w := bufio.NewWriter(out)
 	err := s.each(q, map[string]func(string){"findings.txt": func(l string) {
 		if f := strings.Fields(l); q.match(f) && (q.signal == "" || f[2] == q.signal) {
-			fmt.Fprintln(w, l)
+			fmt.Fprintln(out, l)
 		}
 	}})
-	w.Flush()
 	return err
 }
 
@@ -524,9 +522,7 @@ var operator = func() func(hex string) string {
 // orbits prints the lines of flights.txt that are orbits, each followed by
 // its operator.
 func orbits(s *store, q question, out io.Writer) error {
-	w := bufio.NewWriter(out)
-	err := s.eachOrbit(q, func(l string, f []string, _, _, _ float64) { fmt.Fprintln(w, l, operator(f[0])) })
-	w.Flush()
+	err := s.eachOrbit(q, func(l string, f []string, _, _, _ float64) { fmt.Fprintln(out, l, operator(f[0])) })
 	return err
 }
 
@@ -565,7 +561,6 @@ func circled(s *store, q question, out io.Writer) error {
 		}
 		return a.turns/float64(a.legs) > b.turns/float64(b.legs)
 	})
-	w := bufio.NewWriter(out)
 	for _, k := range keys {
 		p := all[k]
 		days := slices.Sorted(maps.Keys(p.days))
@@ -573,10 +568,9 @@ func circled(s *store, q question, out io.Writer) error {
 		if ops == "" {
 			ops = "-"
 		}
-		fmt.Fprintf(w, "%s days=%d legs=%d aircraft=%d turns=%.0f first=%s last=%s %s %s\n", k, len(days), p.legs,
+		fmt.Fprintf(out, "%s days=%d legs=%d aircraft=%d turns=%.0f first=%s last=%s %s %s\n", k, len(days), p.legs,
 			len(p.aircraft), p.turns/float64(p.legs), days[0], days[len(days)-1], strings.Join(slices.Sorted(maps.Keys(p.types)), ","), ops)
 	}
-	w.Flush()
 	return err
 }
 
@@ -641,17 +635,16 @@ func look(s *store, q question, out io.Writer) error {
 	from, to := hour.Add(-time.Hour).Format("2006-01-02T15"), hour.Add(time.Hour).Format("2006-01-02T15")
 	hit, cell := map[string]bool{}, false
 	var evidence []string // evidence.txt comes before findings.txt in the archive
-	w := bufio.NewWriter(out)
 	err = s.each(q, map[string]func(string){
 		"cells.txt": func(l string) {
 			if q.match(strings.Fields(l)) {
 				cell = true
-				fmt.Fprintln(w, "cell", l)
+				fmt.Fprintln(out, "cell", l)
 			}
 		},
 		"findings.txt": func(l string) {
 			if f := strings.Fields(l); q.match(f) {
-				fmt.Fprintln(w, "finding", l)
+				fmt.Fprintln(out, "finding", l)
 				for _, a := range strings.Split(f[len(f)-1], ",") {
 					hit[a] = true
 				}
@@ -665,12 +658,11 @@ func look(s *store, q question, out io.Writer) error {
 	})
 	for _, l := range evidence {
 		if a, _, _ := strings.Cut(l, " "); hit[a] {
-			fmt.Fprintln(w, "evidence", l)
+			fmt.Fprintln(out, "evidence", l)
 		}
 	}
 	if !cell && (err == nil || err == errPartial) && strings.Contains(line, " ok ") {
-		fmt.Fprintln(w, "cell", q.lo+"Z", slices.Collect(maps.Keys(q.where))[0], "not seen: no aircraft at 10,000 ft or above")
+		fmt.Fprintln(out, "cell", q.lo+"Z", slices.Collect(maps.Keys(q.where))[0], "not seen: no aircraft at 10,000 ft or above")
 	}
-	w.Flush()
 	return err
 }

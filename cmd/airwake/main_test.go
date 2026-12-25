@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"errors"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -89,5 +90,25 @@ func TestOperatorsUpdateKeepsGoodList(t *testing.T) {
 	}
 	if got, _ := os.ReadFile(list); string(got) != "good\n" {
 		t.Errorf("the list was overwritten: %q", got)
+	}
+}
+
+type fullDisk struct{}
+
+func (fullDisk) Write([]byte) (int, error) { return 0, errors.New("no space left on device") }
+
+// An answer that could not be written must not end in status 0: an empty file
+// would read as "nothing found".
+func TestAnswerNotWritten(t *testing.T) {
+	serveDays(t, map[string][2]string{"2026-09-10": {"aircraft=7", "2026-09-10T14Z N52E010 gps-low 2 30 706064,706132\n"}})
+	day, err := os.ReadFile("../../internal/trace/testdata/day.tar")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, args := range []string{"find 2026-09-10", "places 2026-09-10", "look 2026-09-10T14 N52E010", "guide", "health", "day " + t.TempDir()} {
+		var log bytes.Buffer
+		if code := run(strings.Fields(args), bytes.NewReader(day), fullDisk{}, &log); code != 1 || !strings.Contains(log.String(), "no space left") {
+			t.Errorf("%s: status %d, log %q", args, code, log.String())
+		}
 	}
 }
