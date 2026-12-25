@@ -187,9 +187,14 @@ var hurry, patience = 10 * time.Second, 30 * time.Second
 
 var errGone = errors.New("not there")
 
-func (s *store) fetch1(name, to string, window time.Duration, least int) error {
+func (s *store) fetch1(name, to string, window time.Duration, least int) (err error) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
+	defer func() {
+		if err != nil && ctx.Err() != nil {
+			err = fmt.Errorf("%s/%s: no data for %s", s.url, name, window)
+		}
+	}()
 	stall := time.AfterFunc(window, cancel)
 	req, _ := http.NewRequestWithContext(ctx, "GET", s.url+"/"+name, nil)
 	resp, err := http.DefaultClient.Do(req)

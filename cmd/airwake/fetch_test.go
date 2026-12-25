@@ -7,6 +7,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -153,5 +154,14 @@ func TestFetchNewConnectionEachTry(t *testing.T) {
 	defer close(busy)
 	if err := s.fetch("day", filepath.Join(t.TempDir(), "day")); err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestFetchSaysItStalled(t *testing.T) {
+	s := tryServer(t, func(n int, w http.ResponseWriter, r *http.Request) { <-r.Context().Done() })
+	patience = 50 * time.Millisecond
+	err := s.fetch("day", filepath.Join(t.TempDir(), "day"))
+	if err == nil || !strings.Contains(err.Error(), "no data for 50ms") {
+		t.Fatalf("err %v", err)
 	}
 }
