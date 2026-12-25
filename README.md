@@ -141,7 +141,7 @@ A leg cut by midnight is two lines, one in each day. Many miles flown but never 
 
 **`health.txt`**: the health line. It is written last.
 
-### The two signals
+### The three signals
 
 All use only points at 10,000 ft and above, except that a good `nic` counts at any height.
 
