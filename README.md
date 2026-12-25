@@ -6,7 +6,7 @@ Built so far: a reader that streams one archive day, the first detector, GPS int
 
 ## Ask the record
 
-Needs Go 1.27. The program is one static binary and does not need AVX.
+The program is one static binary and does not need AVX. Take the file for your system from the [latest release](https://github.com/graydeon/airwake/releases/latest) (Linux, macOS and Windows, on amd64 and arm64; `sha256sums.txt` lists their checksums), or build it with Go 1.27:
 
     CGO_ENABLED=0 go install ./cmd/airwake
 
@@ -199,3 +199,9 @@ Flight history comes from [adsb.lol](https://adsb.lol) `globe_history`, made ava
 ## What it publishes about aircraft
 
 Lines carry the aircraft's ICAO hex, as the source archive does. airwake adds no registrations, flight numbers or names of private owners. `orbits` and `circled` name the operator of an aircraft only when a public list marks it as military, government or police. Since `flights.txt`, the record does list every aircraft's flight legs by hex, so one aircraft can be followed through it, as it can through the archive.
+
+## Licence
+
+The code is under the [MIT licence](LICENSE).
+
+The data is under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/), as its sources require: the published record (the `days-YEAR` releases), which is made from adsb.lol `globe_history` by the adsb.lol feeders, and `cmd/airwake/operators.txt`, which is made from [plane-alert-db](https://github.com/sdr-enthusiasts/plane-alert-db) by SDR-Enthusiasts and contributors. If you publish something made from either, name those sources and keep it under the same licence.
