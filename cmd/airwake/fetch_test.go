@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 )
@@ -105,10 +106,13 @@ func tryServer(t *testing.T, fn func(n int, w http.ResponseWriter, r *http.Reque
 // after them must not be the end. Every try starts at the first byte: here the
 // file on the server differs each time, and one whole version must arrive.
 func TestFetchDropOnSlowLine(t *testing.T) {
+	// Drop the first two tries that get this far. Counting requests instead
+	// fails on a busy machine, where a hurried try may never reach the server.
+	var drops atomic.Int32
 	s := tryServer(t, func(n int, w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Length", "1000")
 		for i := 0; i < 10 && r.Context().Err() == nil; i++ {
-			if n < 6 && i == 8 {
+			if i == 8 && drops.Add(1) <= 2 {
 				panic(http.ErrAbortHandler)
 			}
 			w.Write(bytes.Repeat([]byte{byte('0' + n)}, 100))
@@ -120,7 +124,8 @@ func TestFetchDropOnSlowLine(t *testing.T) {
 	if err := s.fetch("day", to); err != nil {
 		t.Fatal(err)
 	}
-	if got, _ := os.ReadFile(to); !bytes.Equal(got, bytes.Repeat([]byte("6"), 1000)) {
+	got, _ := os.ReadFile(to)
+	if len(got) != 1000 || !bytes.Equal(got, bytes.Repeat(got[:1], 1000)) {
 		t.Fatalf("got %d bytes: %.20q...", len(got), got)
 	}
 }

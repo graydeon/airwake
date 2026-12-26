@@ -4,9 +4,9 @@ airwake is a record of where and when aircraft had trouble with GPS, hour by hou
 
 It is for people who must say what happened to GPS at a place and hour, and show why they think so: researchers, reporters, pilots looking back at a flight.
 
-![Terminal: airwake finds 14 aircraft that stopped sending a position over the Mojave Desert, then shows one of them going silent twice while receivers on the ground still measure it](docs/demo.gif)
+![airwake: flight trails draw an aircraft seen from above, and one edge of a wing turns to red dots](docs/airwake.gif)
 
-<sub>Real output, with the day already downloaded. Contains information from [adsb.lol](https://adsb.lol) `globe_history`, made available under the [ODbL](https://opendatacommons.org/licenses/odbl/1-0/).</sub>
+<sub>A drawing, not data. The finding below is real. The record contains information from [adsb.lol](https://adsb.lol) `globe_history`, made available under the [ODbL](https://opendatacommons.org/licenses/odbl/1-0/).</sub>
 
 Install on Linux amd64 ([other systems](#install)), then ask for that finding:
 
@@ -29,11 +29,11 @@ It was scored against GPS interference tests the FAA announced in advance, on 58
 | Scheduled FAA test windows | 19 of 160 (11.9%) |
 | Controls: the same places and hours 7 and 14 days before and after, with no test scheduled | 3 of 393 (0.8%) |
 
-So on these test ranges a finding was 15.6 times as common when a test was scheduled, and most scheduled tests left no finding.
+So on these test ranges a finding was 15.6 times as common when a test was scheduled, and most scheduled tests left no finding. Without the two California tests that supply 12 of the 19 flagged windows it is 7 of 148 windows against 3 of 360 controls: 5.7 times.
 
 **11.9% is not a detection rate.** An advisory says when GPS may fail. Whether the 141 quiet windows transmitted, and how strongly, is unknown, so nobody can say how many of them were missed.
 
-**The pass mark was changed.** The first score, on November 2026, failed: 25 of 153 windows and 27 of 452 controls (6.0%), nearly all of those controls military aircraft turning hard. After seeing that, a rule was added that ignores reports after a hard turn, and the mark that asked for 70% of windows was replaced by the ratio to controls. September was then scored on days not used for either change. It would still have failed the 70% mark. Neither period can be scored again, because its days have been seen.
+**The pass mark was changed.** The first score, on November 2026, failed: 25 of 153 windows and 27 of 452 controls (6.0%), most of those controls aircraft turning hard. After seeing that, a rule was added that ignores reports after a hard turn, and the mark that asked for 70% of windows was replaced by the ratio to controls. The new mark, 3 times, was chosen knowing that November gave 2.7, so November fails the new mark too. September was then scored on days not used for either change. It would still have failed the 70% mark. Neither period can be scored again, because its days have been seen.
 
 **Other limits.**
 
@@ -61,7 +61,6 @@ The detector has these open faults, each shown on made-up tracks. How often they
 - **[Stanford GPS Lab](https://rfi.stanford.edu/)**: ahead on method. It is peer reviewed, estimates where events come from, treats spoofing separately, and offers [data and Python tools](https://rfi.stanford.edu/resources). Its data is CC BY-NC; airwake's is ODbL, which allows commercial use.
 - **[Flightradar24](https://www.flightradar24.com/blog/gps-jamming-map/)** and **[GPSwise](https://gpswise.aero)**: live maps that are easy to read. GPSwise also offers alerts and an API.
 - **[gps-quality-daily](https://github.com/s2underground/gps-quality-daily)**: also made from adsb.lol and also ODbL, with finer squares (0.5 degree) and the hours of each day marked. It gives counts, not which aircraft, and keeps 30 days; airwake names them, goes back to January 2025 and is scored against announced tests.
-- **[CTU aerojamming](https://aerojamming.fd.cvut.cz/help/)**: 5 minute steps, from receivers in Prague.
 - **[traffic](https://github.com/xoolive/traffic)**: the Python library to use if you want to write your own analysis of flight tracks.
 
 ## Install
@@ -91,7 +90,7 @@ It prints the day's health line, then the finding:
     2026-09-23 aircraft=78642 points=108196418 detail=27062726 bad=0
     2026-09-23T07Z N34W118 gps-lost 14 14 899129,a03235,a11d47,a24508,a32bba,a32f71,a4ad27,a4c2f8,a7912a,a79ea8,a88b97,a8cec7,ac0bde,ad6bdc
 
-N34W118 is the square that holds the site of FAA test CHLKCA-26-07, scheduled for 06:01 to 13:00 UTC that day ([advisory](https://www.faasafety.gov/files/notices/2026/Sep/CHLKCA_36-07_GPS_Flight_Advisory.pdf); the file name says 36-07). In the hour from 07:00, 14 aircraft there stopped broadcasting a position while receivers on the ground still measured them: all 14 that could have shown it. The same area and hours 14 days before, 7 days after and 14 days after had no finding. The points behind the line are in `out/evidence.txt`.
+N34W118 is the square that holds the site of FAA test CHLKCA-26-07, scheduled for 06:01 to 13:00 UTC that day ([advisory](https://www.faasafety.gov/files/notices/2026/Sep/CHLKCA_36-07_GPS_Flight_Advisory.pdf); the file name says 36-07). In the hour from 07:00, 14 of the 26 aircraft seen there stopped broadcasting a position for over a minute, while receivers on the ground still measured them. The same square and hour 14 days before, 7 days after and 14 days after had no finding. On those days no aircraft there was measured from the ground, so `gps-lost` may have been blind; `gps-low` could see 12 to 21 aircraft and flagged none, against 5 of 23 on the test day. The hour 7 days before is left out because it falls in another test, 29PALM-26-02; it was quiet too. The timing fits; it does not prove the cause. This is one of the clearest cases in the record: this test and one other supply 12 of the 19 flagged windows. The points behind the line are in `out/evidence.txt`.
 
 ## Ask the record
 
